@@ -1,0 +1,110 @@
+{
+  "iteration": 4,
+  "mode": "generate",
+  "summary": "All 7 criteria from this session's acceptance_matrix exercised. Browser check artifacts from prior iterations were not present on disk (fresh .emergent/scripts/checks/ directory), so 8 browser checks were (re)authored and run fresh: worker discovery/search, booking create+cancel, a full cross-role negotiation (customer offer -> worker counter -> customer accept) + worker accept/complete flow, per-booking chat exchanged by both parties, a full admin walkthrough (login, overview stats, workers list with status-action menu, bookings table, IVR call logs table, reports), worker availability toggle + self-service profile field update, and customer star-rating submission (with the resulting rating reflected on the worker's search card). One check (customer-search-workers) was additionally re-run against the public preview URL per instructions. Backend: 37/37 pytest tests passed (16 pre-existing files covering discovery, booking CRUD, negotiation rounds/race, terminal guards, basic-phone booking, chat privacy, admin bookings/calls/reports/worker-create, auth, notifications, Twilio webhooks, rating + 1 new file covering the previously-uncovered worker availability-toggle/profile-update API, including a role-guard negative case).",
+  "passed": 16,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Customer can search and discover verified and active workers by service and area",
+      "name": "test_tscheck_worker_discovery.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/workers/search?serviceCategory=plumbing&area=Kalyan East -> 200, worker1 (verified+active) present; unrelated category/area -> 200 empty list."
+    },
+    {
+      "criterion": "Customer can search and discover verified and active workers by service and area",
+      "name": "customer-search-workers",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as customer1, /customer/find-workers?category=plumbing&area=Kalyan%20East showed find-workers-results with a Book Now button for a verified/active worker; an unrelated category+bogus area combo rendered find-workers-empty, confirming the filter is live. Re-run against the public preview URL as customer-search-workers-preview — passed."
+    },
+    {
+      "criterion": "Customer can create booking, negotiate price, or cancel booking",
+      "name": "test_tscheck_booking_create_cancel.py / test_tscheck_negotiation_rounds.py / test_tscheck_negotiation_race.py / test_tscheck_booking_terminal_guards.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /bookings -> 201 pending; PATCH /cancel -> cancelled; negotiation POST /counter and /respond cycle through rounds correctly with a 400 at round 3 and a 409 on the atomic accept/counter race guard; terminal-state bookings reject re-cancel/re-accept with 400/409."
+    },
+    {
+      "criterion": "Customer can create booking, negotiate price, or cancel booking",
+      "name": "customer-booking-create-and-cancel",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created a fresh TEST_-prefixed booking via the Book Now dialog on worker1's search result, saw it on /customer/bookings, clicked Cancel, and the Cancel button disappeared from that card (status moved to cancelled)."
+    },
+    {
+      "criterion": "Worker can view jobs, accept, decline, counter-offer, or complete booking",
+      "name": "test_tscheck_worker_accept_decline_complete.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /bookings/worker lists the pending booking; PATCH /status{accepted}->200, PATCH /status{rejected} on a separate booking->200; wrong-role calls to these endpoints ->403."
+    },
+    {
+      "criterion": "Customer can create booking, negotiate price, or cancel booking / Worker can view jobs, accept, decline, counter-offer, or complete booking",
+      "name": "negotiation-and-worker-actions",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Customer booked worker1 at Rs300 (fresh TEST_ booking) -> worker saw it on /worker/bookings and countered to Rs400 via the real UI -> customer saw negotiation-<id>-accept on /customer/bookings and accepted, status flipped to accepted -> worker then clicked Mark Complete and the card's status badge read Completed. Exercised both criteria in one real cross-role flow."
+    },
+    {
+      "criterion": "Per-booking chat exchange between customer and worker",
+      "name": "test_tscheck_chat_messages.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Customer and worker POST /bookings/:id/messages -> 201 each; both see both messages via GET; a non-party (admin) gets 404 on the same endpoint."
+    },
+    {
+      "criterion": "Per-booking chat exchange between customer and worker",
+      "name": "chat-messages-both-parties",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Customer created a fresh TEST_ booking, opened its chat, sent a message; logged out and back in as worker1, opened the same booking's chat on /worker/bookings, saw the customer's message, and replied — reply appeared in the thread on the worker's own view."
+    },
+    {
+      "criterion": "Admin can log in, view platform overview, workers, bookings, IVR logs and reports",
+      "name": "test_tscheck_admin_bookings.py / test_tscheck_admin_calls.py / test_tscheck_admin_reports.py / test_tscheck_admin_worker_create_verify.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /admin/bookings, /admin/calls, /admin/reports all 200 with correctly-shaped data and filter/pagination behavior; POST /admin/workers creates+verifies+activates a worker; all 4 admin endpoints reject the customer role with 401/403."
+    },
+    {
+      "criterion": "Admin can log in, view platform overview, workers, bookings, IVR logs and reports",
+      "name": "admin-dashboard-full",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in at /admin/login; /admin overview rendered stat cards (total/active workers); /admin/workers listed worker rows each with a working actions menu; /admin/bookings and /admin/calls rendered populated tables; /admin/reports rendered its report content — all without errors."
+    },
+    {
+      "criterion": "Worker online/offline availability and self-service profile updating works",
+      "name": "test_tscheck_worker_availability_profile.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "PATCH /workers/me/availability{isOnline:!current}->200 reflects the flip, then flipped back to the original value and verified; PATCH /workers/me/profile{experienceYears:+1}->200 applied then reverted; both endpoints reject the customer role with 401/403."
+    },
+    {
+      "criterion": "Worker online/offline availability and self-service profile updating works",
+      "name": "worker-availability-and-profile-update",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "On /worker/availability, clicked the online/offline ToggleSwitch — aria-checked flipped, then flipped back to the original state. On /worker/profile, changed the Skills field to a TEST_ marker, saved, confirmed the saved value round-tripped from the server, then restored the original skills value."
+    },
+    {
+      "criterion": "Customer can submit star rating on completed bookings",
+      "name": "test_tscheck_booking_rating.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /bookings/:id/rating{rating:5}->200 on a completed booking, and that worker's GET /workers/search result afterwards shows ratingCount>=1 and a non-null ratingAvg; rating a non-completed booking -> 400."
+    },
+    {
+      "criterion": "Customer can submit star rating on completed bookings",
+      "name": "customer-rating-submission",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created a fresh TEST_ booking, drove it to completed, opened the Rate dialog on /customer/bookings, selected 5 stars + a TEST_ comment, submitted — dialog closed and the card now shows the read-only rating-display; the worker's result card on /customer/find-workers subsequently shows a rating badge."
+    }
+  ]
+}

@@ -20,7 +20,7 @@
       "name": "worker-bookings-no-crash-preview",
       "lane": "browser",
       "status": "passed",
-      "evidence": "Same flow re-run against the public preview URL (https://sevasaathi-dash--7wcscglu.preview.emergentagent.com) — passed, confirming the fix holds through the ingress path too."
+      "evidence": "Same flow re-run against the public preview URL (https://sevasaathi-audit--2or7ku7p.preview.emergentagent.com) — passed, confirming the fix holds through the ingress path too."
     },
     {
       "criterion": "Worker sidebar has one 'Bookings' link, not two",
