@@ -1,3 +1,5 @@
 {
-  "env_image_name": "farm_ts_react_mongo_base_image_cloud_arm:release-05122026-2"
+  "env_image_name": "farm_ts_react_mongo_base_image_cloud_arm:release-05122026-2",
+  "job_id": "0a830fe1-80dd-4601-84ff-4be9cacd77c9",
+  "created_at": "2026-12-06T07:32:03.646426+00:00Z"
 }
