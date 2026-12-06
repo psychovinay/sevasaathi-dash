@@ -53,6 +53,10 @@ const bookingSchema = new mongoose.Schema(
     // IVR (Exotel): only meaningful for channel=basic_phone workers, who have no app to respond in.
     ivrStatus: { type: String, enum: IVR_STATUSES, default: "not_applicable" },
     ivrCallSid: { type: String, default: null },
+    // Customer's rating of the worker — only settable once the booking is "completed".
+    rating: { type: Number, min: 1, max: 5, default: null },
+    ratingComment: { type: String, trim: true, maxlength: 300, default: "" },
+    ratedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

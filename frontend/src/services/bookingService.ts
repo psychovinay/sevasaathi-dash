@@ -1,5 +1,5 @@
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
-import type { ApiSuccess, Booking, BookingWorkerStatusInput, CounterOfferInput, CreateBookingInput, RespondToCounterInput } from "@/types/api";
+import type { ApiSuccess, Booking, BookingWorkerStatusInput, CounterOfferInput, CreateBookingInput, RateBookingInput, RespondToCounterInput } from "@/types/api";
 
 const unwrap = <T>(r: ApiSuccess<T>) => r.data;
 
@@ -11,4 +11,5 @@ export const bookingService = {
   cancel: (id: string) => apiPatch<ApiSuccess<Booking>>(`/bookings/${id}/cancel`).then(unwrap),
   counterAsWorker: (id: string, body: CounterOfferInput) => apiPost<ApiSuccess<Booking>>(`/bookings/${id}/counter`, body).then(unwrap),
   respondToCounter: (id: string, body: RespondToCounterInput) => apiPost<ApiSuccess<Booking>>(`/bookings/${id}/respond`, body).then(unwrap),
+  rate: (id: string, body: RateBookingInput) => apiPost<ApiSuccess<Booking>>(`/bookings/${id}/rating`, body).then(unwrap),
 };

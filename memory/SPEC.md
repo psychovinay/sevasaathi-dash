@@ -10,7 +10,22 @@ Inclusive hyperlocal service & employment marketplace.
 - Module 6 (done): profile photo upload (Emergent Object Storage), email alerts on every notification
   (Emergent Managed Resend), worker earnings page (computed from completed bookings, no real payouts),
   worker online/offline toggle + availability page, service-tile browsing fixed (was a "Phase 2" stub).
+- Module 7 (done): worker profile photo shown on booking/search cards, customer star ratings on
+  completed bookings (see below).
 - Not built yet: real payments/payouts, push notifications (mobile), admin-side email.
+
+## Module 7 detail
+- Worker photo on cards: BookingWorkerSummary and the GET /api/workers/search response both now
+  include `picture` (looked up from the worker's linked User.picture via a nested populate /
+  manual lookup — WorkerProfile itself has no picture field). Shown via shared WorkerAvatar
+  component (photo, or initials if none) in FindWorkers results and CustomerBookings cards.
+- Ratings: Booking gains `rating` (1-5, null until rated), `ratingComment`, `ratedAt`. POST
+  /api/bookings/:id/rating (customer only, booking must be status="completed", upsert — can be
+  resubmitted). GET /api/workers/search aggregates `ratingAvg`/`ratingCount` per worker from rated
+  completed bookings and returns them alongside each result; shown as a star badge next to the
+  worker's name. RateBookingDialog on a completed CustomerBookings card: unrated → "Rate this
+  worker" button opens a star-picker + optional comment; already rated → a compact read-only
+  stars + comment display.
 
 ## Module 6 detail
 - Profile photo: POST /api/auth/me/avatar (multipart `avatar`, 3MB max, jpeg/png/webp) uploads to

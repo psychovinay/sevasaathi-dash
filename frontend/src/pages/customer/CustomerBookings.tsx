@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { BookingStatusBadge } from "@/components/common/StatusBadge";
 import NegotiationPanel, { NegotiationHistory } from "@/components/common/NegotiationPanel";
 import MessageThread from "@/components/common/MessageThread";
+import WorkerAvatar from "@/components/common/WorkerAvatar";
+import RateBookingDialog from "@/components/common/RateBookingDialog";
 import { useMyBookings, useCancelBooking, useRespondToCounter } from "@/hooks/useBookings";
 import { useCategoryName, formatDate } from "@/lib/labels";
 import type { Booking } from "@/types/api";
@@ -37,7 +39,10 @@ function BookingCard({ booking }: { booking: Booking }) {
           <h3 className="font-bold text-slate-900">{categoryName(booking.serviceCategory)}</h3>
           <BookingStatusBadge status={booking.status} testId={`customer-booking-${booking.id}-status`} />
         </div>
-        <p className="mt-1.5 text-sm font-medium text-slate-700">{booking.worker?.fullName ?? "Worker"} · {booking.worker ? booking.worker.phone : ""}</p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <WorkerAvatar picture={booking.worker?.picture} name={booking.worker?.fullName ?? "Worker"} size="sm" testId={`customer-booking-${booking.id}-worker-avatar`} />
+          <p className="text-sm font-medium text-slate-700">{booking.worker?.fullName ?? "Worker"} · {booking.worker ? booking.worker.phone : ""}</p>
+        </div>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><MapPin className="h-4 w-4 text-slate-400" /> {booking.area}</p>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Clock className="h-4 w-4 text-slate-400" /> Requested {formatDate(booking.createdAt)}{booking.scheduledDate ? ` · for ${formatDate(booking.scheduledDate)}` : ""}</p>
         {booking.notes && <p className="mt-1.5 text-sm text-slate-500">"{booking.notes}"</p>}
@@ -73,6 +78,7 @@ function BookingCard({ booking }: { booking: Booking }) {
             Cancel
           </Button>
         )}
+        {booking.status === "completed" && <RateBookingDialog booking={booking} />}
       </div>
       <MessageThread bookingId={booking.id} title={booking.worker?.fullName ?? "Worker"} role="customer" open={chatOpen} onOpenChange={setChatOpen} />
     </article>

@@ -23,9 +23,13 @@ export function serializeBooking(doc) {
   b.negotiationHistory = b.negotiationHistory ?? [];
   b.ivrStatus = b.ivrStatus ?? "not_applicable";
   b.ivrCallSid = b.ivrCallSid ?? null;
+  b.rating = b.rating ?? null;
+  b.ratingComment = b.ratingComment ?? "";
+  b.ratedAt = b.ratedAt ?? null;
   if (b.worker && typeof b.worker === "object" && b.worker._id) {
     const w = b.worker;
-    b.worker = { id: w._id.toString(), fullName: w.fullName, phone: w.phone, serviceCategory: w.serviceCategory, channel: w.channel, location: w.location };
+    const picture = w.user && typeof w.user === "object" ? w.user.picture || null : null;
+    b.worker = { id: w._id.toString(), fullName: w.fullName, phone: w.phone, serviceCategory: w.serviceCategory, channel: w.channel, location: w.location, picture };
   } else if (b.worker) {
     b.worker = b.worker.toString();
   }
@@ -98,7 +102,7 @@ export const createBooking = asyncHandler(async (req, res) => {
 export const listMyBookings = asyncHandler(async (req, res) => {
   const bookings = await Booking.find({ customer: req.user._id })
     .sort({ createdAt: -1 })
-    .populate("worker", "fullName phone serviceCategory channel location")
+    .populate({ path: "worker", select: "fullName phone serviceCategory channel location user", populate: { path: "user", select: "picture" } })
     .lean();
   res.json({ success: true, data: bookings.map(serializeBooking) });
 });
@@ -247,7 +251,21 @@ export const respondToCounter = asyncHandler(async (req, res) => {
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });
 
-// PATCH /api/bookings/:id/cancel — customer withdraws their own still-open (or not-yet-started) booking.
+// POST /api/bookings/:id/rating — customer rates the worker once the job is completed. Upsert:
+// calling it again updates the same rating rather than erroring, so a customer can fix a mis-tap.
+export const rateBooking = asyncHandler(async (req, res) => {
+  const { rating, comment } = req.body;
+  const booking = await Booking.findOneAndUpdate(
+    { _id: req.params.id, customer: req.user._id, status: "completed" },
+    { $set: { rating, ratingComment: comment || "", ratedAt: new Date() } },
+    { new: true },
+  );
+  if (!booking) {
+    const exists = await Booking.exists({ _id: req.params.id, customer: req.user._id });
+    throw new AppError(exists ? "Only a completed booking can be rated" : "Booking not found", exists ? 400 : 404);
+  }
+  res.json({ success: true, data: serializeBooking(booking.toObject()) });
+});
 export const cancelBooking = asyncHandler(async (req, res) => {
   const booking = await Booking.findOne({ _id: req.params.id, customer: req.user._id });
   if (!booking) throw new AppError("Booking not found", 404);

@@ -5,6 +5,8 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import { Button } from "@/components/ui/button";
 import BookWorkerDialog from "@/components/customer/BookWorkerDialog";
+import WorkerAvatar from "@/components/common/WorkerAvatar";
+import RatingStars from "@/components/common/RatingStars";
 import { useWorkerSearch } from "@/hooks/useBookings";
 import { useCategoryName, formatPhone } from "@/lib/labels";
 import type { WorkerProfile } from "@/types/api";
@@ -16,9 +18,16 @@ function WorkerResultCard({ worker, onBook }: { worker: WorkerProfile; onBook: (
       className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center"
       data-testid={`worker-result-${worker.id}`}
     >
+      <WorkerAvatar picture={worker.picture} name={worker.fullName} size="lg" testId={`worker-result-${worker.id}-avatar`} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-bold text-slate-900">{worker.fullName}</h3>
+          {!!worker.ratingCount && (
+            <span className="inline-flex items-center gap-1" data-testid={`worker-result-${worker.id}-rating`}>
+              <RatingStars value={Math.round(worker.ratingAvg ?? 0)} size={13} />
+              <span className="text-xs font-medium text-slate-500">{worker.ratingAvg} ({worker.ratingCount})</span>
+            </span>
+          )}
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
             {worker.channel === "basic_phone" ? (
               <>

@@ -4,6 +4,28 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory, assertPhoneFree } from "./auth.controller.js";
 
+// Average rating + count per worker, computed from Booking documents that have been rated.
+async function ratingStatsFor(workerIds) {
+  const stats = await Booking.aggregate([
+    { $match: { worker: { $in: workerIds }, rating: { $ne: null } } },
+    { $group: { _id: "$worker", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]);
+  return new Map(stats.map((s) => [s._id.toString(), { ratingAvg: Math.round(s.avg * 10) / 10, ratingCount: s.count }]));
+}
+
+function serializeWorker(doc, ratingStats) {
+  const w = { ...doc };
+  w.id = w._id.toString();
+  delete w._id;
+  delete w.__v;
+  w.picture = w.user && typeof w.user === "object" ? w.user.picture || null : null;
+  w.user = w.user ? (typeof w.user === "object" ? w.user._id.toString() : w.user.toString()) : null;
+  const rs = ratingStats?.get(w.id);
+  w.ratingAvg = rs?.ratingAvg ?? null;
+  w.ratingCount = rs?.ratingCount ?? 0;
+  return w;
+}
+
 // GET /api/workers/search?serviceCategory=&area= — public worker discovery for customers.
 // Only verified + active workers are discoverable; basic-phone results carry a phone number
 // to call directly, smartphone results are bookable through POST /api/bookings.
@@ -12,8 +34,9 @@ export const searchWorkers = asyncHandler(async (req, res) => {
   const { serviceCategory, area } = req.query;
   if (serviceCategory) filter.serviceCategory = String(serviceCategory).trim().toLowerCase();
   if (area) filter["location.area"] = new RegExp(String(area).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-  const workers = await WorkerProfile.find(filter).sort({ channel: 1, experienceYears: -1 }).limit(50);
-  res.json({ success: true, data: workers });
+  const workers = await WorkerProfile.find(filter).sort({ channel: 1, experienceYears: -1 }).limit(50).populate("user", "picture").lean();
+  const stats = await ratingStatsFor(workers.map((w) => w._id));
+  res.json({ success: true, data: workers.map((w) => serializeWorker(w, stats)) });
 });
 
 // GET /api/workers/me/profile — the signed-in smartphone worker's own profile.

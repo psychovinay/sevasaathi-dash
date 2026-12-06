@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { bookingService } from "@/services/bookingService";
 import { workerService } from "@/services/authService";
 import { errorMessage } from "@/lib/errors";
-import type { CreateBookingInput } from "@/types/api";
+import type { CreateBookingInput, RateBookingInput } from "@/types/api";
 
 export const useWorkerSearch = (params: { serviceCategory?: string; area?: string }) =>
   useQuery({
@@ -72,6 +72,18 @@ export function useCancelBooking() {
     mutationFn: (id: string) => bookingService.cancel(id),
     onSuccess: () => {
       toast.success("Booking cancelled");
+      qc.invalidateQueries({ queryKey: ["bookings", "me"] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+}
+
+export function useRateBooking() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: RateBookingInput }) => bookingService.rate(id, body),
+    onSuccess: () => {
+      toast.success("Thanks for the feedback!");
       qc.invalidateQueries({ queryKey: ["bookings", "me"] });
     },
     onError: (err) => toast.error(errorMessage(err)),

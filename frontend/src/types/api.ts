@@ -85,6 +85,10 @@ export interface WorkerProfile {
   availability: { days: WeekDay[]; shift: Shift };
   isOnline: boolean;
   ivrEnabled: boolean;
+  // Only populated by GET /api/workers/search (not by /auth/me's embedded workerProfile).
+  picture?: string | null;
+  ratingAvg?: number | null;
+  ratingCount?: number;
   verificationStatus: VerificationStatus;
   activationStatus: ActivationStatus;
   registeredBy: "self" | "admin";
@@ -180,6 +184,7 @@ export interface BookingWorkerSummary {
   serviceCategory: string;
   channel: WorkerChannel;
   location: { area: string; city: string; pincode: string };
+  picture: string | null;
 }
 
 export interface BookingCustomerSummary {
@@ -205,6 +210,9 @@ export interface Booking {
   cancelledAt: string | null;
   ivrStatus: IvrStatus;
   ivrCallSid: string | null;
+  rating: number | null;
+  ratingComment: string;
+  ratedAt: string | null;
   createdAt: string;
   updatedAt: string;
   // Present on /bookings/me (customer-facing list) or /bookings/worker (worker-facing list).
@@ -234,6 +242,12 @@ export interface RespondToCounterInput {
   action: "accept" | "reject" | "counter";
   price?: number;
   note?: string;
+}
+
+// POST /api/bookings/:id/rating
+export interface RateBookingInput {
+  rating: number;
+  comment?: string;
 }
 
 // backend/src/models/CallLog.js

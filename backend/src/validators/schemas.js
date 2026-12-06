@@ -103,6 +103,11 @@ export const respondToCounterSchema = z
 
 export const sendMessageSchema = z.object({ text: z.string().trim().min(1, "Type a message").max(1000) });
 
+export const rateBookingSchema = z.object({
+  rating: z.coerce.number().int().min(1, "Choose 1 to 5 stars").max(5, "Choose 1 to 5 stars"),
+  comment: z.string().trim().max(300).optional().default(""),
+});
+
 export const listQuerySchema = z.object({
   search: z.string().trim().max(80).optional().default(""),
   page: z.coerce.number().int().min(1).optional().default(1),
