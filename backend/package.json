@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "seed": "node src/seed/seedServiceCategories.js",
+    "seed:demo": "node src/seed/seedDemoData.js",
     "create-admin": "node src/scripts/createAdmin.js"
   },
   "engines": {
