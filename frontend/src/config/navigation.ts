@@ -28,8 +28,7 @@ export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
   ],
   worker: [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/worker" },
-    { key: "job-requests", label: "Job Requests", icon: Inbox, path: "/worker/bookings" },
-    { key: "my-bookings", label: "My Bookings", icon: CalendarCheck, path: "/worker/bookings" },
+    { key: "bookings", label: "Bookings", icon: Inbox, path: "/worker/bookings" },
     { key: "earnings", label: "Earnings", icon: Wallet },
     { key: "profile", label: "Profile", icon: User },
     { key: "availability", label: "Availability", icon: Clock },

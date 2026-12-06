@@ -6,6 +6,7 @@ import authRoutes from "./auth.routes.js";
 import workerRoutes from "./worker.routes.js";
 import adminRoutes from "./admin.routes.js";
 import bookingRoutes from "./booking.routes.js";
+import exotelRoutes from "./exotel.routes.js";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/auth", authRoutes);
 router.use("/workers", workerRoutes);
 router.use("/admin", adminRoutes);
 router.use("/bookings", bookingRoutes);
+router.use("/webhooks/exotel", exotelRoutes);
 
 export default router;

@@ -3,9 +3,15 @@
 Inclusive hyperlocal service & employment marketplace.
 - Phase 1 (done): landing + dashboard layouts, Express foundation.
 - Module 2 (done): authentication, role-based authorization, admin dashboard, worker & customer management.
-- Module 3 (done): worker discovery + booking (see "Booking" below).
-- Not built yet: price negotiation (counter-offers beyond the initial offered price), notifications, Exotel IVR calls,
-  earnings/payments.
+- Module 3 (done): worker discovery + booking + price negotiation + Exotel IVR (see below).
+- Not built yet: notifications (in-app push/toast on new events), earnings/payments, admin UI for call logs
+  (API exists at GET /api/admin/calls, no frontend page yet).
+
+## Infra note
+This app runs on a custom Node/Express backend (not the FastAPI template). Supervisor program `api`
+(see /etc/supervisor/conf.d/sevasaathi_api.conf, `node --watch src/server.js` on port 8001) runs it;
+the template's `backend` (uvicorn) program is stopped/unused. Mongo: `MONGODB_URI` (Atlas) is unset —
+running on `MONGODB_FALLBACK_URI` (local mongod) per backend/.env.
 
 ## Stack (user-mandated)
 - Frontend: React 19 + Vite + TypeScript + Tailwind v4 + shadcn/ui (`/app/frontend`, port 3000, `/api` proxied to 8001)
@@ -39,31 +45,59 @@ Inclusive hyperlocal service & employment marketplace.
 
 ## Admin API (all require admin session)
 GET /api/admin/overview · GET/POST /api/admin/workers · GET /api/admin/workers/:id ·
-PATCH /api/admin/workers/:id/status · GET /api/admin/customers · PATCH /api/admin/customers/:id/status
+PATCH /api/admin/workers/:id/status · GET /api/admin/customers · PATCH /api/admin/customers/:id/status ·
+GET /api/admin/calls
 
-## Booking
+## Booking + price negotiation
 - Discovery: GET /api/workers/search?serviceCategory=&area= — public, no sign-in required. Returns only
-  verificationStatus=verified + activationStatus=active WorkerProfile docs. `channel=smartphone` workers are
-  bookable in-app; `channel=basic_phone` workers show a phone number to call directly (not bookable, no IVR yet).
-- Booking {customer(User), worker(WorkerProfile), serviceCategory, area, notes, offeredPrice, scheduledDate,
-  status: pending|accepted|rejected|completed|cancelled, respondedAt, completedAt, cancelledAt}.
-- POST /api/bookings (customer only) — books a `smartphone` worker; 400 if worker not verified+active or is
-  `basic_phone`.
-- GET /api/bookings/me (customer) — own bookings, `worker` field populated to a small summary (fullName, phone,
-  serviceCategory, channel, location).
-- GET /api/bookings/worker (worker) — bookings addressed to the signed-in worker's profile, `customer` field
-  populated to a small summary (name, phone, location).
-- PATCH /api/bookings/:id/status (worker) — body `{status: accepted|rejected|completed}`; accept/reject only from
-  `pending`, complete only from `accepted`.
-- PATCH /api/bookings/:id/cancel (customer) — only from `pending` or `accepted`.
+  verificationStatus=verified + activationStatus=active WorkerProfile docs, both channels.
+- Booking {customer(User), worker(WorkerProfile), serviceCategory, area, notes, offeredPrice (price currently
+  "on the table"), scheduledDate, status: pending|negotiating|accepted|rejected|completed|cancelled, round
+  (1-3), lastOfferBy: customer|worker (whose offer is on the table — the OTHER party must respond),
+  negotiationHistory: [{by, price, note, at}], respondedAt, completedAt, cancelledAt, ivrStatus, ivrCallSid}.
+- POST /api/bookings (customer) — books a worker of either channel; 400 if not verified+active. The initial
+  offeredPrice (if given) is round 1 of negotiationHistory, lastOfferBy="customer".
+- GET /api/bookings/me (customer) / GET /api/bookings/worker (worker) — `worker`/`customer` populated to a
+  small summary.
+- PATCH /api/bookings/:id/status (worker) — body `{status: accepted|rejected|completed}`. accept/reject only
+  when it's the customer's offer on the table (lastOfferBy=customer) and status is pending/negotiating;
+  complete only from accepted. Uses an atomic conditional `findOneAndUpdate` (status+lastOfferBy in the
+  filter) so a race between the app and an IVR webhook can never double-apply a decision.
+- POST /api/bookings/:id/counter (worker, body `{price, note?}`) — counters the customer's current offer;
+  400 if round already at MAX_NEGOTIATION_ROUNDS (3) or it isn't the worker's turn.
+- POST /api/bookings/:id/respond (customer, body `{action: accept|reject|counter, price?, note?}`) —
+  responds to the worker's counter-offer; same round cap.
+- PATCH /api/bookings/:id/cancel (customer) — only from pending/negotiating/accepted.
+- Negotiation caps at 3 total offers (initial + up to 2 counters); the responder at round 3 can only
+  accept/reject, not counter again.
+
+## Exotel IVR (outbound job-offer calls + inbound registration-assistance calls)
+- Exotel is used ONLY for IVR voice calls — never SMS/WhatsApp. Config: backend/.env `EXOTEL_*` vars
+  (API key/token/account SID/host/ExoPhone/outbound+inbound App IDs) + `PUBLIC_APP_URL` +
+  `EXOTEL_WEBHOOK_TOKEN` (random secret already generated; query-param auth since Exotel can't send
+  custom headers). **No Exotel account exists yet** — all EXOTEL_* values are blank, so
+  `isExotelConfigured()` is false and every IVR attempt records `ivrStatus="not_configured"` + a failed
+  CallLog row. Nothing is ever faked as a successful call.
+- backend/src/services/exotel.service.js — `placeJobOfferCall({booking, worker})`, Connect-to-Flow API call.
+- When a booking is created for a `channel=basic_phone` worker, `maybeTriggerIvr()` (in
+  booking.controller.js) automatically calls them (smartphone workers are notified in-app only).
+- POST /api/webhooks/exotel/ivr — Passthru applet: digit "1"=accept/"2"=reject -> `applyWorkerDecision()`
+  (same atomic function the authenticated accept/reject route uses). Also logs inbound
+  registration-assistance calls (admin-assisted registration via POST /api/admin/workers stays the actual
+  registration path — the call is logged only, not auto-processed).
+- POST /api/webhooks/exotel/status — terminal/answered call status callbacks; updates CallLog + the
+  booking's `ivrStatus`. Both webhooks require `?token=<EXOTEL_WEBHOOK_TOKEN>` (403 without it/wrong value).
+- CallLog model (backend/src/models/CallLog.js) stores every call (queued/failed/completed/etc, with
+  failureReason). GET /api/admin/calls (admin) lists them — no frontend page yet.
 
 ## Frontend routes
 / · /login · /register(?role=worker) · /admin/login · /auth/callback (Google return)
-/customer, /customer/find-workers (search + book), /customer/bookings (full list + cancel) (customer)
-/worker, /worker/bookings (full list + accept/reject/complete), /worker/onboarding (worker)
+/customer, /customer/find-workers (search + book, both channels now bookable), /customer/bookings (full
+list + negotiate/cancel) (customer)
+/worker, /worker/bookings (full list + accept/reject/counter/complete), /worker/onboarding (worker)
 /admin, /admin/workers, /admin/workers/new, /admin/customers (admin). ProtectedRoute redirects wrong roles to
 their own home.
-- Customer dashboard's search card picks a real service category (slug) + area, then navigates to
-  /customer/find-workers; "My Bookings" preview shows the 3 most recent real bookings.
-- Worker dashboard's "New Job Requests" shows up to 3 real pending bookings with real stats (pending/accepted/
-  completed counts) — no sample data remains on either dashboard.
+- Worker sidebar: single "Bookings" nav item (previously two items pointing at the same route — fixed,
+  that was causing a double-highlight glitch).
+- Shared `NegotiationPanel` + `NegotiationHistory` (components/common/NegotiationPanel.tsx) render the
+  accept/reject/counter UI and offer trail on both /customer/bookings and /worker/bookings.

@@ -41,6 +41,32 @@ export function useRespondBooking() {
   });
 }
 
+export function useCounterAsWorker() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, price, note }: { id: string; price: number; note?: string }) => bookingService.counterAsWorker(id, { price, note }),
+    onSuccess: () => {
+      toast.success("Counter-offer sent to the customer");
+      qc.invalidateQueries({ queryKey: ["bookings", "worker"] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+}
+
+export function useRespondToCounter() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, price, note }: { id: string; action: "accept" | "reject" | "counter"; price?: number; note?: string }) =>
+      bookingService.respondToCounter(id, { action, price, note }),
+    onSuccess: (b) => {
+      const msg = b.status === "accepted" ? "Booking confirmed!" : b.status === "rejected" ? "Booking declined" : "Counter-offer sent to the worker";
+      toast.success(msg);
+      qc.invalidateQueries({ queryKey: ["bookings", "me"] });
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+}
+
 export function useCancelBooking() {
   const qc = useQueryClient();
   return useMutation({

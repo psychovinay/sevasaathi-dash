@@ -1,0 +1,96 @@
+{
+  "iteration": 2,
+  "mode": "generate",
+  "summary": "9 criteria from the new acceptance_matrix (bug-fix + negotiation + basic-phone booking + Exotel webhooks + terminal-state guards) exercised, exceeding the 8-criterion baseline by 1. Backend: 17/17 pytest tests passed (4 new files covering negotiation rounds/turn-guards, terminal-state re-cancel/re-accept guards, basic-phone booking, and Exotel webhook auth+decision application; 3 pre-existing files from iteration 1 re-verified). Browser: 9/9 checks passed, including a crash-fix regression check, the sidebar single-link check, a full 3-round negotiation UI flow (covers negotiation + history + turn-based-buttons criteria in one artifact), and a basic-phone Book Now flow. One check (worker-bookings-no-crash-preview) re-run against the public preview URL per instructions.",
+  "passed": 20,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Worker dashboard and /worker/bookings no longer crash",
+      "name": "worker-bookings-no-crash",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as worker1@test.com, /worker and /worker/bookings both rendered fully (worker-bookings-page visible) with no vite-error-overlay and no 'Cannot read properties of undefined' text, despite ~10 pre-existing legacy bookings lacking negotiation fields on this account."
+    },
+    {
+      "criterion": "Worker dashboard and /worker/bookings no longer crash",
+      "name": "worker-bookings-no-crash-preview",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same flow re-run against the public preview URL (https://sevasaathi-dash--7wcscglu.preview.emergentagent.com) — passed, confirming the fix holds through the ingress path too."
+    },
+    {
+      "criterion": "Worker sidebar has one 'Bookings' link, not two",
+      "name": "worker-sidebar-single-bookings-link",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "sidebar-worker 'Bookings' text count == 1, 'Job Requests' text count == 0, sidebar-worker-bookings href=/worker/bookings, and only that single item gets the active bg-blue-600 highlight on /worker/bookings."
+    },
+    {
+      "criterion": "Customer can negotiate price with a worker over up to 3 rounds",
+      "name": "negotiation-flow-ui",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Customer booked worker1 at ₹300 (round 1) -> worker countered ₹400 via real UI (round 2, status negotiating) -> customer countered ₹350 via UI (round 3) -> at round 3 worker's Counter button was absent (count 0), only Accept/Decline shown; worker accepted and the negotiation panel disappeared entirely (booking resolved)."
+    },
+    {
+      "criterion": "Customer can negotiate price with a worker over up to 3 rounds",
+      "name": "test_tscheck_negotiation_rounds.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /counter (worker) 300->400 -> 200 round=2 lastOfferBy=worker; POST /respond {action:counter,price:350} (customer) -> 200 round=3; POST /counter at round 3 -> 400 'Maximum of 3 negotiation rounds reached'; PATCH /status {accepted} -> 200 accepted."
+    },
+    {
+      "criterion": "Negotiation history is visible",
+      "name": "negotiation-flow-ui",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Once 2+ offers existed, negotiation-history-<id> block was visible on both the worker's and customer's booking cards, containing all three offer amounts (300, 400, 350) in order."
+    },
+    {
+      "criterion": "Only the party whose turn it is sees action buttons",
+      "name": "negotiation-flow-ui",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "After the customer's initial offer, customer saw negotiation-waiting-<id> (no buttons) while worker saw accept/reject/open-counter; after worker's counter, worker saw negotiation-waiting-<id> and customer saw the action buttons; pattern held for the full 3-round exchange."
+    },
+    {
+      "criterion": "A worker can't accept/reject out of turn or twice",
+      "name": "test_tscheck_negotiation_rounds.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Worker tried accept/reject right after their own counter was placed (lastOfferBy=worker, their own turn to wait) -> PATCH /status -> 409; re-accepting an already-accepted booking -> 409; worker calling customer-only POST /respond -> non-2xx."
+    },
+    {
+      "criterion": "Customer can book a basic-phone (call-only) worker, not just smartphone workers",
+      "name": "customer-book-basic-phone-worker",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "On /customer/find-workers?category=electrical, the basic-phone 'Basic Worker' result showed both a Book Now button and a tel: call link; booking succeeded via the dialog and the resulting card displayed 'Phone calling for this worker isn't set up yet.' (expected per spec_deviations — no Exotel account configured)."
+    },
+    {
+      "criterion": "Customer can book a basic-phone (call-only) worker, not just smartphone workers",
+      "name": "test_tscheck_basic_phone_booking.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/bookings against the basic_phone worker profile -> 201 status=pending, ivrStatus='not_configured'; confirmed again via GET /api/bookings/me with worker.channel='basic_phone'."
+    },
+    {
+      "criterion": "Exotel webhooks are protected and update bookings correctly",
+      "name": "test_tscheck_exotel_webhooks.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /webhooks/exotel/status and /ivr with no token or a wrong token -> 403 on all 4 calls; POST /webhooks/exotel/ivr?token=<real> with digits=1 + CustomField {bookingId,workerId} -> 200 and booking flips to status=accepted; a fresh booking with digits=2 -> 200 and status=rejected. Token read directly from backend/.env, never printed."
+    },
+    {
+      "criterion": "Completed/cancelled bookings can't be re-cancelled or re-accepted",
+      "name": "test_tscheck_booking_terminal_guards.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Completed booking: PATCH /cancel -> 400, PATCH /status{accepted} -> 409, PATCH /status{completed} again -> 400. Cancelled booking: PATCH /cancel again -> 400, PATCH /status{accepted} -> 409. Rejected booking: PATCH /status{accepted} -> 409, PATCH /cancel -> 400."
+    }
+  ]
+}

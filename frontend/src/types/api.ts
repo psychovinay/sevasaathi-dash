@@ -150,7 +150,27 @@ export interface Paginated<T> {
 }
 
 // backend/src/models/Booking.js
-export type BookingStatus = "pending" | "accepted" | "rejected" | "completed" | "cancelled";
+export type BookingStatus = "pending" | "negotiating" | "accepted" | "rejected" | "completed" | "cancelled";
+export type OfferBy = "customer" | "worker";
+export type IvrStatus =
+  | "not_applicable"
+  | "not_configured"
+  | "queued"
+  | "initiated"
+  | "ringing"
+  | "in-progress"
+  | "completed"
+  | "failed"
+  | "no-answer"
+  | "busy"
+  | "unknown";
+
+export interface NegotiationEntry {
+  by: OfferBy;
+  price: number;
+  note: string;
+  at: string;
+}
 
 export interface BookingWorkerSummary {
   id: string;
@@ -176,9 +196,14 @@ export interface Booking {
   offeredPrice: number | null;
   scheduledDate: string | null;
   status: BookingStatus;
+  round: number;
+  lastOfferBy: OfferBy;
+  negotiationHistory: NegotiationEntry[];
   respondedAt: string | null;
   completedAt: string | null;
   cancelledAt: string | null;
+  ivrStatus: IvrStatus;
+  ivrCallSid: string | null;
   createdAt: string;
   updatedAt: string;
   // Present on /bookings/me (customer-facing list) or /bookings/worker (worker-facing list).
@@ -198,4 +223,39 @@ export interface CreateBookingInput {
 export interface BookingWorkerStatusInput {
   status: "accepted" | "rejected" | "completed";
 }
+
+export interface CounterOfferInput {
+  price: number;
+  note?: string;
+}
+
+export interface RespondToCounterInput {
+  action: "accept" | "reject" | "counter";
+  price?: number;
+  note?: string;
+}
+
+// backend/src/models/CallLog.js
+export type CallDirection = "outbound" | "inbound";
+export type CallPurpose = "job_offer" | "registration_assistance";
+export type CallStatus = "queued" | "initiated" | "ringing" | "in-progress" | "completed" | "failed" | "busy" | "no-answer" | "unknown";
+
+export interface CallLog {
+  id: string;
+  callSid: string | null;
+  booking: string | null;
+  worker: string | null;
+  direction: CallDirection;
+  purpose: CallPurpose;
+  fromPhone: string;
+  toPhone: string;
+  digits: string;
+  status: CallStatus;
+  durationSeconds: number | null;
+  recordingUrl: string | null;
+  failureReason: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 

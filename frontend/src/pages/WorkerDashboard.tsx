@@ -9,7 +9,7 @@ import ToggleSwitch from "@/components/common/ToggleSwitch";
 import { Button } from "@/components/ui/button";
 import { comingSoon } from "@/lib/comingSoon";
 import { useMe } from "@/hooks/useAuth";
-import { useWorkerBookings, useRespondBooking } from "@/hooks/useBookings";
+import { useWorkerBookings } from "@/hooks/useBookings";
 import { ActivationBadge, VerificationBadge } from "@/components/common/StatusBadge";
 import { DAY_LABELS, SHIFT_LABELS, formatPhone, useCategoryName } from "@/lib/labels";
 import type { Booking, WorkerProfile } from "@/types/api";
@@ -36,7 +36,7 @@ function OnlineToggle() {
 
 function JobRequestCard({ job }: { job: Booking }) {
   const categoryName = useCategoryName();
-  const respond = useRespondBooking();
+  const navigate = useNavigate();
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-start" data-testid={`job-request-${job.id}`}>
       <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Home className="h-6 w-6" /></span>
@@ -53,14 +53,9 @@ function JobRequestCard({ job }: { job: Booking }) {
             <p className="text-xs text-slate-500">(Offered)</p>
           </div>
         )}
-        <div className="flex gap-2">
-          <Button variant="outline" className="h-10 flex-1 border-red-200 px-5 text-red-600 hover:bg-red-50 hover:text-red-700 sm:flex-none" onClick={() => respond.mutate({ id: job.id, status: "rejected" })} disabled={respond.isPending} data-testid={`job-request-${job.id}-reject`}>
-            Decline
-          </Button>
-          <Button className="h-10 flex-1 px-6 sm:flex-none" onClick={() => respond.mutate({ id: job.id, status: "accepted" })} disabled={respond.isPending} data-testid={`job-request-${job.id}-accept`}>
-            Accept
-          </Button>
-        </div>
+        <Button className="h-10 px-6" onClick={() => navigate("/worker/bookings")} data-testid={`job-request-${job.id}-respond`}>
+          Respond
+        </Button>
       </div>
     </article>
   );
@@ -104,7 +99,7 @@ export default function WorkerDashboard() {
   const navigate = useNavigate();
   const { data: bookings } = useWorkerBookings();
   const firstName = me?.user.name.split(" ")[0] ?? "";
-  const pending = bookings?.filter((b) => b.status === "pending") ?? [];
+  const needsResponse = bookings?.filter((b) => (b.status === "pending" || b.status === "negotiating") && b.lastOfferBy === "customer") ?? [];
   const accepted = bookings?.filter((b) => b.status === "accepted") ?? [];
   const completed = bookings?.filter((b) => b.status === "completed") ?? [];
 
@@ -130,7 +125,7 @@ export default function WorkerDashboard() {
 
         <SectionHeader title="Your activity" className="-mb-4" />
         <section className="grid gap-4 sm:grid-cols-3" data-testid="worker-stats">
-          <StatCard label="New Requests" value={String(pending.length)} icon={Inbox} tone="blue" testId="worker-stat-new-requests" />
+          <StatCard label="New Requests" value={String(needsResponse.length)} icon={Inbox} tone="blue" testId="worker-stat-new-requests" />
           <StatCard label="Active Bookings" value={String(accepted.length)} icon={CalendarCheck} tone="indigo" testId="worker-stat-active-bookings" />
           <StatCard label="Completed Jobs" value={String(completed.length)} icon={CheckCircle2} tone="green" testId="worker-stat-completed-jobs" />
         </section>
@@ -140,7 +135,7 @@ export default function WorkerDashboard() {
             title="New Job Requests"
             action={<button type="button" onClick={() => navigate("/worker/bookings")} className="text-sm font-semibold text-blue-600 hover:text-blue-700" data-testid="job-requests-view-all">View All</button>}
           />
-          {pending.length === 0 ? (
+          {needsResponse.length === 0 ? (
             <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center" data-testid="worker-job-requests-empty">
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Inbox className="h-6 w-6" /></span>
               <p className="mt-3 font-semibold text-slate-800">No new job requests</p>
@@ -148,7 +143,7 @@ export default function WorkerDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {pending.slice(0, 3).map((j) => <JobRequestCard key={j.id} job={j} />)}
+              {needsResponse.slice(0, 3).map((j) => <JobRequestCard key={j.id} job={j} />)}
             </div>
           )}
         </section>

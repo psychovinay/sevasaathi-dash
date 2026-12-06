@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
 import WorkerProfile from "../models/WorkerProfile.js";
+import CallLog from "../models/CallLog.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory, assertPhoneFree, hashPassword } from "./auth.controller.js";
@@ -148,4 +149,15 @@ export const updateCustomerStatus = asyncHandler(async (req, res) => {
   await customer.save();
   if (!customer.isActive) await revokeAllSessions(customer._id);
   res.json({ success: true, data: customer });
+});
+
+// GET /api/admin/calls?page&limit — Exotel IVR call log (outbound job-offer calls + inbound
+// registration-assistance calls), newest first.
+export const listCalls = asyncHandler(async (req, res) => {
+  const { page, limit } = req.validatedQuery;
+  const [items, total] = await Promise.all([
+    CallLog.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    CallLog.countDocuments(),
+  ]);
+  res.json({ success: true, data: { items, total, page, limit } });
 });

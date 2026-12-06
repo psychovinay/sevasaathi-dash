@@ -88,6 +88,19 @@ export const createBookingSchema = z.object({
 
 export const bookingWorkerStatusSchema = z.object({ status: z.enum(["accepted", "rejected", "completed"]) });
 
+export const counterOfferSchema = z.object({
+  price: z.coerce.number().min(0, "Enter a valid price").max(1_000_000),
+  note: z.string().trim().max(300).optional().default(""),
+});
+
+export const respondToCounterSchema = z
+  .object({
+    action: z.enum(["accept", "reject", "counter"]),
+    price: z.coerce.number().min(0).max(1_000_000).optional(),
+    note: z.string().trim().max(300).optional().default(""),
+  })
+  .refine((v) => v.action !== "counter" || v.price !== undefined, { message: "Enter your counter price", path: ["price"] });
+
 export const listQuerySchema = z.object({
   search: z.string().trim().max(80).optional().default(""),
   page: z.coerce.number().int().min(1).optional().default(1),

@@ -34,6 +34,7 @@ export function AccountBadge({ active, testId }: { active: boolean; testId?: str
 
 const BOOKING_LABELS: Record<BookingStatus, string> = {
   pending: "Pending",
+  negotiating: "Negotiating",
   accepted: "Accepted",
   rejected: "Declined",
   completed: "Completed",
@@ -42,6 +43,7 @@ const BOOKING_LABELS: Record<BookingStatus, string> = {
 
 const BOOKING_TONE: Record<BookingStatus, string> = {
   pending: "bg-amber-50 text-amber-700 ring-amber-200",
+  negotiating: "bg-violet-50 text-violet-700 ring-violet-200",
   accepted: "bg-blue-50 text-blue-700 ring-blue-200",
   rejected: "bg-red-50 text-red-700 ring-red-200",
   completed: "bg-emerald-50 text-emerald-700 ring-emerald-200",

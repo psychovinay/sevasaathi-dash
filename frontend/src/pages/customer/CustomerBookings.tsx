@@ -1,17 +1,31 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, CalendarX2, MapPin, Clock, IndianRupee } from "lucide-react";
+import { ArrowLeft, CalendarX2, MapPin, Clock, IndianRupee, PhoneCall } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import { Button } from "@/components/ui/button";
 import { BookingStatusBadge } from "@/components/common/StatusBadge";
-import { useMyBookings, useCancelBooking } from "@/hooks/useBookings";
+import NegotiationPanel, { NegotiationHistory } from "@/components/common/NegotiationPanel";
+import { useMyBookings, useCancelBooking, useRespondToCounter } from "@/hooks/useBookings";
 import { useCategoryName, formatDate } from "@/lib/labels";
 import type { Booking } from "@/types/api";
+
+const IVR_NOTE: Partial<Record<Booking["ivrStatus"], string>> = {
+  queued: "Calling this worker now…",
+  initiated: "Calling this worker now…",
+  ringing: "Phone is ringing…",
+  "in-progress": "On the call now…",
+  failed: "The call to this worker failed — they may not have responded yet.",
+  "no-answer": "The worker didn't pick up the call.",
+  busy: "The worker's line was busy.",
+  not_configured: "Phone calling for this worker isn't set up yet.",
+};
 
 function BookingCard({ booking }: { booking: Booking }) {
   const categoryName = useCategoryName();
   const cancel = useCancelBooking();
-  const cancellable = booking.status === "pending" || booking.status === "accepted";
+  const respond = useRespondToCounter();
+  const cancellable = booking.status === "pending" || booking.status === "negotiating" || booking.status === "accepted";
+  const ivrNote = booking.worker?.channel === "basic_phone" ? IVR_NOTE[booking.ivrStatus] : undefined;
 
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-start" data-testid={`customer-booking-${booking.id}`}>
@@ -24,11 +38,25 @@ function BookingCard({ booking }: { booking: Booking }) {
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><MapPin className="h-4 w-4 text-slate-400" /> {booking.area}</p>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Clock className="h-4 w-4 text-slate-400" /> Requested {formatDate(booking.createdAt)}{booking.scheduledDate ? ` · for ${formatDate(booking.scheduledDate)}` : ""}</p>
         {booking.notes && <p className="mt-1.5 text-sm text-slate-500">"{booking.notes}"</p>}
+        {ivrNote && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-indigo-600" data-testid={`customer-booking-${booking.id}-ivr-note`}>
+            <PhoneCall className="h-3.5 w-3.5" /> {ivrNote}
+          </p>
+        )}
+        <NegotiationHistory booking={booking} />
       </div>
       <div className="flex flex-col items-start gap-3 sm:items-end">
         {booking.offeredPrice != null && (
           <p className="flex items-center gap-1 text-lg font-bold text-slate-900"><IndianRupee className="h-4 w-4" />{booking.offeredPrice}</p>
         )}
+        <NegotiationPanel
+          booking={booking}
+          role="customer"
+          busy={respond.isPending}
+          onAccept={() => respond.mutate({ id: booking.id, action: "accept" })}
+          onReject={() => respond.mutate({ id: booking.id, action: "reject" })}
+          onCounter={(price, note) => respond.mutate({ id: booking.id, action: "counter", price, note })}
+        />
         {cancellable && (
           <Button variant="outline" className="h-9 border-red-200 px-4 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => cancel.mutate(booking.id)} disabled={cancel.isPending} data-testid={`customer-booking-${booking.id}-cancel`}>
             Cancel
@@ -50,7 +78,7 @@ export default function CustomerBookings() {
             <ArrowLeft className="h-4 w-4" /> Back to dashboard
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-[26px]">My Bookings</h1>
-          <p className="mt-1 text-sm text-slate-600">Every booking request you've sent, and its status.</p>
+          <p className="mt-1 text-sm text-slate-600">Every booking request you've sent, its price negotiation, and its status.</p>
         </div>
 
         {isPending && <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Loading your bookings…</p>}
