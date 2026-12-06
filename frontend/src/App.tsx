@@ -16,6 +16,9 @@ import AdminOverview from "@/pages/admin/AdminOverview";
 import AdminWorkers from "@/pages/admin/AdminWorkers";
 import AdminAddWorker from "@/pages/admin/AdminAddWorker";
 import AdminCustomers from "@/pages/admin/AdminCustomers";
+import AdminBookings from "@/pages/admin/AdminBookings";
+import AdminCalls from "@/pages/admin/AdminCalls";
+import AdminReports from "@/pages/admin/AdminReports";
 import NotFound from "@/pages/NotFound";
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
@@ -48,6 +51,9 @@ export default function App() {
         <Route path="/admin/workers" element={<ProtectedRoute roles={["admin"]}><AdminWorkers /></ProtectedRoute>} />
         <Route path="/admin/workers/new" element={<ProtectedRoute roles={["admin"]}><AdminAddWorker /></ProtectedRoute>} />
         <Route path="/admin/customers" element={<ProtectedRoute roles={["admin"]}><AdminCustomers /></ProtectedRoute>} />
+        <Route path="/admin/bookings" element={<ProtectedRoute roles={["admin"]}><AdminBookings /></ProtectedRoute>} />
+        <Route path="/admin/calls" element={<ProtectedRoute roles={["admin"]}><AdminCalls /></ProtectedRoute>} />
+        <Route path="/admin/reports" element={<ProtectedRoute roles={["admin"]}><AdminReports /></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Toaster richColors />

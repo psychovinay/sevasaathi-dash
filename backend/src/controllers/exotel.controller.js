@@ -67,29 +67,46 @@ export const handleIvr = asyncHandler(async (req, res) => {
 });
 
 // POST /api/webhooks/exotel/status — terminal + answered call-status callbacks. Acknowledged
-// immediately (Exotel retries an un-acked callback); DB writes happen after the response is sent.
+// immediately (Exotel retries an un-acked callback); all DB work happens after the response is
+// sent, inside its own try/catch — a write failure here must never attempt a second response
+// (which would throw ERR_HTTP_HEADERS_SENT) and must never go unlogged.
+const KNOWN_CALL_STATUSES = new Set(["queued", "initiated", "ringing", "in-progress", "completed", "failed", "busy", "no-answer", "unknown"]);
+function normalizeCallStatus(raw) {
+  const s = String(raw || "unknown").toLowerCase();
+  if (KNOWN_CALL_STATUSES.has(s)) return s;
+  if (s === "answered" || s === "in_progress") return "in-progress";
+  if (s === "no_answer" || s === "noanswer") return "no-answer";
+  return "unknown";
+}
+
 export const handleStatus = asyncHandler(async (req, res) => {
   if (!verifyToken(req)) return res.status(403).json({ success: false, error: { message: "Invalid or missing webhook token", status: 403 } });
   res.sendStatus(200);
 
-  const body = req.body || {};
-  const callSid = body.CallSid ?? body.call_sid;
-  if (!callSid) return;
-  const meta = parseCustomField(body.CustomField ?? body.custom_field);
-  const status = String(body.Status ?? body.status ?? "unknown").toLowerCase();
+  try {
+    const body = req.body || {};
+    const callSid = body.CallSid ?? body.call_sid;
+    if (!callSid) return;
+    const meta = parseCustomField(body.CustomField ?? body.custom_field);
+    const status = normalizeCallStatus(body.Status ?? body.status);
 
-  const update = {
-    status,
-    durationSeconds: Number(body.ConversationDuration ?? body.Duration) || null,
-    recordingUrl: body.RecordingUrl ?? null,
-    rawPayload: body,
-  };
-  if (["failed", "busy", "no-answer"].includes(status)) update.failureReason = body.Status ?? status;
+    const update = {
+      status,
+      durationSeconds: Number(body.ConversationDuration ?? body.Duration) || null,
+      recordingUrl: body.RecordingUrl ?? null,
+      rawPayload: body,
+    };
+    if (["failed", "busy", "no-answer"].includes(status)) update.failureReason = body.Status ?? status;
 
-  await CallLog.findOneAndUpdate(
-    { callSid },
-    { $set: update, $setOnInsert: { direction: "outbound", purpose: "job_offer", booking: meta.bookingId || null, worker: meta.workerId || null } },
-    { upsert: true },
-  );
-  if (meta.bookingId) await Booking.updateOne({ _id: meta.bookingId }, { $set: { ivrStatus: status, ivrCallSid: callSid } });
+    await CallLog.findOneAndUpdate(
+      { callSid },
+      { $set: update, $setOnInsert: { direction: "outbound", purpose: "job_offer", booking: meta.bookingId || null, worker: meta.workerId || null } },
+      { upsert: true },
+    );
+    if (meta.bookingId) await Booking.updateOne({ _id: meta.bookingId }, { $set: { ivrStatus: status, ivrCallSid: callSid } });
+  } catch (err) {
+    // Response is already sent — log only. Exotel won't retry a 200'd callback, so this is the
+    // only place this failure is visible; it must never be swallowed silently.
+    console.error("[exotel] status webhook post-processing failed:", err.message);
+  }
 });

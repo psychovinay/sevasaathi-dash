@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  LayoutDashboard, Search, CalendarCheck, MessageSquare, Bell, User, Inbox, Wallet, Clock,
+  LayoutDashboard, Search, CalendarCheck, Bell, User, Inbox, Wallet, Clock,
   Users, UserPlus, UserCheck, Briefcase, PhoneCall, BarChart3,
 } from "lucide-react";
 
@@ -22,7 +22,6 @@ export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/customer" },
     { key: "find-workers", label: "Find Workers", icon: Search, path: "/customer/find-workers" },
     { key: "my-bookings", label: "My Bookings", icon: CalendarCheck, path: "/customer/bookings" },
-    { key: "messages", label: "Messages", icon: MessageSquare },
     { key: "notifications", label: "Notifications", icon: Bell, dot: true },
     { key: "profile", label: "Profile", icon: User },
   ],
@@ -38,9 +37,9 @@ export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
     { key: "workers", label: "Workers", icon: Users, path: "/admin/workers" },
     { key: "add-worker", label: "Add Worker", icon: UserPlus, path: "/admin/workers/new" },
     { key: "customers", label: "Customers", icon: UserCheck, path: "/admin/customers" },
-    { key: "bookings", label: "Bookings", icon: Briefcase },
-    { key: "ivr-logs", label: "IVR Logs", icon: PhoneCall },
-    { key: "reports", label: "Reports", icon: BarChart3 },
+    { key: "bookings", label: "Bookings", icon: Briefcase, path: "/admin/bookings" },
+    { key: "ivr-logs", label: "IVR Logs", icon: PhoneCall, path: "/admin/calls" },
+    { key: "reports", label: "Reports", icon: BarChart3, path: "/admin/reports" },
   ],
 };
 

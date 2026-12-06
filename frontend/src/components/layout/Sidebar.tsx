@@ -26,6 +26,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ role, onNavigate }: SidebarProps) {
+  const pending = SIDEBAR_NAV[role].filter((item) => !item.path);
   return (
     <div className="flex h-full flex-col" data-testid={`sidebar-${role}`}>
       <div className="flex h-[72px] items-center px-5">
@@ -51,17 +52,21 @@ export default function Sidebar({ role, onNavigate }: SidebarProps) {
               onClick={() => comingSoon(item.label)}
               data-testid={`sidebar-${role}-${item.key}`}
               className={cn(itemBase, "text-slate-700 hover:bg-slate-100")}
-              title="Coming in Phase 2"
+              title="Coming in a later module"
             >
               <ItemContent item={item} />
             </button>
           ),
         )}
       </nav>
-      <div className="m-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
-        <p className="text-xs font-semibold text-blue-800">More coming soon</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-blue-700/80">Items without a page yet (bookings, messages, IVR logs, reports) arrive in later modules.</p>
-      </div>
+      {pending.length > 0 && (
+        <div className="m-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
+          <p className="text-xs font-semibold text-blue-800">More coming soon</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-blue-700/80">
+            {pending.map((i) => i.label).join(", ")} arrive in a later module.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

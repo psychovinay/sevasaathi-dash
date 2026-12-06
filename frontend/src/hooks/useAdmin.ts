@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { adminService, type CustomerFilters, type WorkerFilters } from "@/services/adminService";
+import { adminService, type AdminBookingFilters, type CallFilters, type CustomerFilters, type WorkerFilters } from "@/services/adminService";
 import { errorMessage } from "@/lib/errors";
 import type { ActivationStatus, AdminCreateWorkerInput, VerificationStatus } from "@/types/api";
 
@@ -9,6 +9,9 @@ const keys = {
   workers: (f: WorkerFilters) => ["admin", "workers", f] as const,
   worker: (id: string) => ["admin", "worker", id] as const,
   customers: (f: CustomerFilters) => ["admin", "customers", f] as const,
+  calls: (f: CallFilters) => ["admin", "calls", f] as const,
+  bookings: (f: AdminBookingFilters) => ["admin", "bookings", f] as const,
+  reports: ["admin", "reports"] as const,
 };
 
 export const useAdminOverview = () => useQuery({ queryKey: keys.overview, queryFn: adminService.overview });
@@ -21,6 +24,14 @@ export const useAdminWorker = (id: string | null) =>
 
 export const useAdminCustomers = (f: CustomerFilters) =>
   useQuery({ queryKey: keys.customers(f), queryFn: () => adminService.listCustomers(f), placeholderData: keepPreviousData });
+
+export const useAdminCalls = (f: CallFilters) =>
+  useQuery({ queryKey: keys.calls(f), queryFn: () => adminService.listCalls(f), placeholderData: keepPreviousData });
+
+export const useAdminBookings = (f: AdminBookingFilters) =>
+  useQuery({ queryKey: keys.bookings(f), queryFn: () => adminService.listBookings(f), placeholderData: keepPreviousData });
+
+export const useAdminReports = () => useQuery({ queryKey: keys.reports, queryFn: adminService.reports });
 
 // Every admin write refreshes all admin lists + overview counts.
 function useInvalidateAdmin() {

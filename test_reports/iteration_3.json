@@ -1,0 +1,117 @@
+{
+  "iteration": 3,
+  "mode": "generate",
+  "summary": "7 criteria from the new acceptance_matrix exercised (negotiation race fix, Exotel status normalization, per-booking chat + privacy, admin bookings, admin IVR logs, admin reports, sidebar coming-soon cleanup) — under the 8-criterion baseline. Backend: 30/30 pytest tests passed (7 pre-existing files re-verified + 5 new files covering the atomic negotiation-race guard, Exotel status normalization/crash-safety, chat message exchange + 403/404 privacy, admin bookings list+filter+pagination, admin calls list+pagination, admin reports shape). Browser: 6/6 checks passed, including a new chat flow across both parties, a combined admin bookings/calls/reports walkthrough (re-run once against the public preview URL per instructions), and a sidebar coming-soon content check for customer/worker. 4 pre-existing browser checks (negotiation-flow-ui, worker-bookings-no-crash, worker-sidebar-single-bookings-link, admin pages on preview) re-run clean, confirming no regression from the chat/admin additions.",
+  "passed": 15,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "BUG FIX: negotiation accept/counter race no longer possible",
+      "name": "test_tscheck_negotiation_race.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Worker PATCH /status{accepted} -> 200 accepted; subsequent worker POST /counter on same booking -> 409, booking still shows status=accepted via GET /bookings/worker. Separately: worker counters -> customer POST /respond{reject} -> 200 rejected; subsequent worker POST /counter -> 409, booking still rejected."
+    },
+    {
+      "criterion": "BUG FIX: negotiation accept/counter race no longer possible (regression: normal flow still works end to end)",
+      "name": "negotiation-flow-ui",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran pre-existing full 3-round negotiation UI flow (customer offer -> worker counter -> customer counter -> round-3 Counter button absent, only accept/decline -> worker accepts, panel disappears) — unaffected by the atomic-update fix."
+    },
+    {
+      "criterion": "BUG FIX: Exotel status webhook never crashes and normalizes unknown statuses",
+      "name": "test_tscheck_exotel_status_normalization.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /webhooks/exotel/status with Status='some-weird-status' -> 200, CallLog normalized to status='unknown' (verified via GET /admin/calls). Status='answered' -> 200, normalized to 'in-progress'. Missing/wrong token on /status and /ivr -> 403 on all 4 calls."
+    },
+    {
+      "criterion": "Per-booking chat works and is private to the two parties",
+      "name": "test_tscheck_chat_messages.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Customer POST /bookings/:id/messages -> 201; worker POST -> 201; both GET /bookings/:id/messages show both messages. Admin (non-party) GET and POST on the same booking's messages -> 404."
+    },
+    {
+      "criterion": "Per-booking chat works and is private to the two parties",
+      "name": "chat-messages-both-parties-see-each-other",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Customer created a fresh booking with worker1 ('Test Worker'), opened chat, sent a message; logged out, logged in as worker1, opened /worker/bookings chat for the same booking, saw the customer's message within the poll window, replied, and the reply appeared in the thread."
+    },
+    {
+      "criterion": "Admin can view all bookings on the platform",
+      "name": "test_tscheck_admin_bookings.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /admin/bookings lists a freshly created pending booking across customers/workers; status=pending filter includes it, status=completed excludes it; limit=1 pagination returns exactly 1 item. Customer role on the same endpoint -> 401/403."
+    },
+    {
+      "criterion": "Admin can view all bookings on the platform",
+      "name": "admin-bookings-calls-reports-pages",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Sidebar 'Bookings' link navigates directly to /admin/bookings (no coming-soon toast); table lists booking rows; status filter -> Completed re-renders with only Completed-status rows (verified with a retry-safe wait for the refetch). Re-run once against the public preview URL — passed."
+    },
+    {
+      "criterion": "Admin can view the IVR call log",
+      "name": "test_tscheck_admin_calls.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "A status webhook created a CallLog with duration=42; GET /admin/calls finds it with status='completed', durationSeconds=42; limit=1 pagination returns exactly 1 item. Customer role -> 401/403."
+    },
+    {
+      "criterion": "Admin can view the IVR call log",
+      "name": "admin-bookings-calls-reports-pages",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Sidebar 'IVR Logs' link navigates directly to /admin/calls; admin-calls table rendered without error."
+    },
+    {
+      "criterion": "Admin can view reports",
+      "name": "test_tscheck_admin_reports.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /admin/reports returns bookingsByStatus (object), bookingsTrend (14-point array with date+count), callStats (total/completed/successRate), and topWorkers (array). Customer role -> 401/403."
+    },
+    {
+      "criterion": "Admin can view reports",
+      "name": "admin-bookings-calls-reports-pages",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Sidebar 'Reports' link navigates directly to /admin/reports; total-bookings/call-success/completed stat cards, the 14-day trend chart, the status bar chart, and the top-workers list all rendered with no console crash."
+    },
+    {
+      "criterion": "Sidebar 'more coming soon' widget no longer lists completed modules",
+      "name": "sidebar-coming-soon-no-shipped-modules",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "On /admin, the 'More coming soon' text is entirely absent. On /customer, the box mentions only Notifications and Profile (not booking/message/ivr). On /worker, it mentions only Earnings, Profile, and Availability (not booking/message/ivr)."
+    },
+    {
+      "criterion": "Existing booking/negotiation/IVR functionality from before this change still works",
+      "name": "worker-bookings-no-crash",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran pre-existing check: /worker and /worker/bookings both render fully for worker1 with ~10+ legacy bookings, no crash overlay."
+    },
+    {
+      "criterion": "Existing booking/negotiation/IVR functionality from before this change still works",
+      "name": "worker-sidebar-single-bookings-link",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran pre-existing check: worker sidebar still shows exactly one 'Bookings' link with correct active-state highlighting."
+    },
+    {
+      "criterion": "Existing booking/negotiation/IVR functionality from before this change still works",
+      "name": "test_tscheck_booking_terminal_guards.py / test_tscheck_basic_phone_booking.py / test_tscheck_worker_accept_decline_complete.py / test_tscheck_booking_create_cancel.py / test_tscheck_worker_discovery.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "All 5 pre-existing backend test files re-ran clean as part of the full 30/30 pytest pass (terminal-state guards, basic-phone booking + ivrStatus, worker accept/decline/complete, booking create/cancel, worker discovery)."
+    }
+  ]
+}

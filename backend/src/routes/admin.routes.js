@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {
-  overview, listWorkers, createWorker, getWorker, updateWorkerStatus, listCustomers, updateCustomerStatus, listCalls,
+  overview, listWorkers, createWorker, getWorker, updateWorkerStatus, listCustomers, updateCustomerStatus, listCalls, listBookings, getReports,
 } from "../controllers/admin.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { requireDb } from "../middleware/errorHandler.js";
@@ -19,5 +19,7 @@ router.patch("/workers/:id/status", validate(workerStatusSchema), updateWorkerSt
 router.get("/customers", validate(listQuerySchema, "query"), listCustomers);
 router.patch("/customers/:id/status", validate(customerStatusSchema), updateCustomerStatus);
 router.get("/calls", validate(listQuerySchema, "query"), listCalls);
+router.get("/bookings", validate(listQuerySchema, "query"), listBookings);
+router.get("/reports", getReports);
 
 export default router;

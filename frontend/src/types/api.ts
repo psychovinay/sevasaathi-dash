@@ -258,4 +258,46 @@ export interface CallLog {
   updatedAt: string;
 }
 
+// backend/src/models/Message.js
+export interface Message {
+  id: string;
+  booking: string;
+  by: OfferBy; // "customer" | "worker"
+  text: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SendMessageInput {
+  text: string;
+}
+
+// GET /api/admin/reports
+export interface BookingTrendPoint {
+  date: string;
+  count: number;
+}
+
+export interface CallStats {
+  total: number;
+  completed: number;
+  failed: number;
+  successRate: number;
+}
+
+export interface TopWorkerStat {
+  workerId: string;
+  fullName: string;
+  serviceCategory: string;
+  totalBookings: number;
+  completedCount: number;
+}
+
+export interface AdminReports {
+  bookingsByStatus: Record<BookingStatus, number>;
+  bookingsTrend: BookingTrendPoint[];
+  callStats: CallStats;
+  topWorkers: TopWorkerStat[];
+}
+
 

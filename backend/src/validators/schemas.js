@@ -101,6 +101,8 @@ export const respondToCounterSchema = z
   })
   .refine((v) => v.action !== "counter" || v.price !== undefined, { message: "Enter your counter price", path: ["price"] });
 
+export const sendMessageSchema = z.object({ text: z.string().trim().min(1, "Type a message").max(1000) });
+
 export const listQuerySchema = z.object({
   search: z.string().trim().max(80).optional().default(""),
   page: z.coerce.number().int().min(1).optional().default(1),

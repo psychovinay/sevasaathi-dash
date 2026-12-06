@@ -4,8 +4,8 @@ Inclusive hyperlocal service & employment marketplace.
 - Phase 1 (done): landing + dashboard layouts, Express foundation.
 - Module 2 (done): authentication, role-based authorization, admin dashboard, worker & customer management.
 - Module 3 (done): worker discovery + booking + price negotiation + Exotel IVR (see below).
-- Not built yet: notifications (in-app push/toast on new events), earnings/payments, admin UI for call logs
-  (API exists at GET /api/admin/calls, no frontend page yet).
+- Module 4 (done): per-booking chat, admin IVR call log page, admin bookings page, admin reports page.
+- Not built yet: in-app notifications/push, earnings/payments.
 
 ## Infra note
 This app runs on a custom Node/Express backend (not the FastAPI template). Supervisor program `api`
@@ -46,7 +46,14 @@ running on `MONGODB_FALLBACK_URI` (local mongod) per backend/.env.
 ## Admin API (all require admin session)
 GET /api/admin/overview · GET/POST /api/admin/workers · GET /api/admin/workers/:id ·
 PATCH /api/admin/workers/:id/status · GET /api/admin/customers · PATCH /api/admin/customers/:id/status ·
-GET /api/admin/calls
+GET /api/admin/calls · GET /api/admin/bookings?status&page&limit · GET /api/admin/reports (bookingsByStatus,
+14-day bookingsTrend, callStats {total,completed,failed,successRate}, top 5 topWorkers by completedCount)
+
+## Per-booking chat
+- Message {booking, by: customer|worker, text, createdAt}. GET/POST /api/bookings/:id/messages — open to
+  either party of that booking (ownership checked in message.controller.js loadOwnedBooking(), 404 for
+  anyone else). No standalone inbox — chat only exists inside a booking's "Message" button
+  (components/common/MessageThread.tsx), polling every 5s while the dialog is open.
 
 ## Booking + price negotiation
 - Discovery: GET /api/workers/search?serviceCategory=&area= — public, no sign-in required. Returns only

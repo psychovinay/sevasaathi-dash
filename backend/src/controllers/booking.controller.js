@@ -9,7 +9,7 @@ import { placeJobOfferCall } from "../services/exotel.service.js";
 
 // Booking.customer/.worker are populated for display and collapsed to a small summary —
 // never the full User/WorkerProfile document — so a booking never leaks another account's data.
-function serializeBooking(doc) {
+export function serializeBooking(doc) {
   const b = { ...doc };
   b.id = b._id.toString();
   delete b._id;
@@ -149,50 +149,57 @@ export const updateBookingStatus = asyncHandler(async (req, res) => {
 });
 
 // POST /api/bookings/:id/counter — worker proposes a different price for the customer's current offer.
+// Atomic findOneAndUpdate (not read-then-save): the turn/round guard lives in the filter itself, so a
+// counter that raced against a just-applied accept/reject can never clobber it back to "negotiating".
 export const counterAsWorker = asyncHandler(async (req, res) => {
   const profile = await WorkerProfile.findOne({ user: req.user._id });
   if (!profile) throw new AppError("Worker profile not completed yet", 404);
-  const booking = await Booking.findOne({ _id: req.params.id, worker: profile._id });
-  if (!booking) throw new AppError("Booking not found", 404);
-  if (!["pending", "negotiating"].includes(booking.status) || booking.lastOfferBy !== "customer") {
+  const { price, note } = req.body;
+
+  const booking = await Booking.findOneAndUpdate(
+    { _id: req.params.id, worker: profile._id, status: { $in: ["pending", "negotiating"] }, lastOfferBy: "customer", round: { $lt: MAX_NEGOTIATION_ROUNDS } },
+    {
+      $push: { negotiationHistory: { by: "worker", price, note: note || "" } },
+      $set: { offeredPrice: price, lastOfferBy: "worker", status: "negotiating" },
+      $inc: { round: 1 },
+    },
+    { new: true },
+  );
+  if (!booking) {
+    const existing = await Booking.findOne({ _id: req.params.id, worker: profile._id });
+    if (!existing) throw new AppError("Booking not found", 404);
+    if (existing.round >= MAX_NEGOTIATION_ROUNDS) throw new AppError(`Maximum of ${MAX_NEGOTIATION_ROUNDS} negotiation rounds reached — please accept or reject`, 400);
     throw new AppError("There's no offer from the customer awaiting your response", 409);
   }
-  if (booking.round >= MAX_NEGOTIATION_ROUNDS) throw new AppError(`Maximum of ${MAX_NEGOTIATION_ROUNDS} negotiation rounds reached — please accept or reject`, 400);
-
-  const { price, note } = req.body;
-  booking.negotiationHistory.push({ by: "worker", price, note: note || "" });
-  booking.offeredPrice = price;
-  booking.lastOfferBy = "worker";
-  booking.round += 1;
-  booking.status = "negotiating";
-  await booking.save();
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });
 
 // POST /api/bookings/:id/respond — customer accepts, rejects, or counters the worker's latest counter-offer.
+// Same atomic pattern as counterAsWorker above.
 export const respondToCounter = asyncHandler(async (req, res) => {
-  const booking = await Booking.findOne({ _id: req.params.id, customer: req.user._id });
-  if (!booking) throw new AppError("Booking not found", 404);
-  if (!["pending", "negotiating"].includes(booking.status) || booking.lastOfferBy !== "worker") {
-    throw new AppError("There's no counter-offer from the worker awaiting your response", 409);
+  const { action, price, note } = req.body;
+  const filter = { _id: req.params.id, customer: req.user._id, status: { $in: ["pending", "negotiating"] }, lastOfferBy: "worker" };
+  let update;
+  if (action === "accept") {
+    update = { $set: { status: "accepted", respondedAt: new Date() } };
+  } else if (action === "reject") {
+    update = { $set: { status: "rejected", respondedAt: new Date() } };
+  } else {
+    filter.round = { $lt: MAX_NEGOTIATION_ROUNDS };
+    update = {
+      $push: { negotiationHistory: { by: "customer", price, note: note || "" } },
+      $set: { offeredPrice: price, lastOfferBy: "customer", status: "negotiating" },
+      $inc: { round: 1 },
+    };
   }
 
-  const { action, price, note } = req.body;
-  if (action === "accept") {
-    booking.status = "accepted";
-    booking.respondedAt = new Date();
-  } else if (action === "reject") {
-    booking.status = "rejected";
-    booking.respondedAt = new Date();
-  } else {
-    if (booking.round >= MAX_NEGOTIATION_ROUNDS) throw new AppError(`Maximum of ${MAX_NEGOTIATION_ROUNDS} negotiation rounds reached — please accept or reject`, 400);
-    booking.negotiationHistory.push({ by: "customer", price, note: note || "" });
-    booking.offeredPrice = price;
-    booking.lastOfferBy = "customer";
-    booking.round += 1;
-    booking.status = "negotiating";
+  const booking = await Booking.findOneAndUpdate(filter, update, { new: true });
+  if (!booking) {
+    const existing = await Booking.findOne({ _id: req.params.id, customer: req.user._id });
+    if (!existing) throw new AppError("Booking not found", 404);
+    if (action === "counter" && existing.round >= MAX_NEGOTIATION_ROUNDS) throw new AppError(`Maximum of ${MAX_NEGOTIATION_ROUNDS} negotiation rounds reached — please accept or reject`, 400);
+    throw new AppError("There's no counter-offer from the worker awaiting your response", 409);
   }
-  await booking.save();
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });
 

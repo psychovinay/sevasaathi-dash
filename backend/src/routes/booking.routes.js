@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { createBooking, listMyBookings, listWorkerBookings, updateBookingStatus, cancelBooking, counterAsWorker, respondToCounter } from "../controllers/booking.controller.js";
+import { listMessages, sendMessage } from "../controllers/message.controller.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { requireDb } from "../middleware/errorHandler.js";
 import { validate } from "../middleware/validate.js";
-import { createBookingSchema, bookingWorkerStatusSchema, counterOfferSchema, respondToCounterSchema } from "../validators/schemas.js";
+import { createBookingSchema, bookingWorkerStatusSchema, counterOfferSchema, respondToCounterSchema, sendMessageSchema } from "../validators/schemas.js";
 
 const router = Router();
 router.use(requireDb, requireAuth);
@@ -16,5 +17,9 @@ router.post("/:id/respond", requireRole("customer"), validate(respondToCounterSc
 router.get("/worker", requireRole("worker"), listWorkerBookings);
 router.patch("/:id/status", requireRole("worker"), validate(bookingWorkerStatusSchema), updateBookingStatus);
 router.post("/:id/counter", requireRole("worker"), validate(counterOfferSchema), counterAsWorker);
+
+// Chat: open to either party of the booking (ownership enforced in message.controller.js).
+router.get("/:id/messages", listMessages);
+router.post("/:id/messages", validate(sendMessageSchema), sendMessage);
 
 export default router;

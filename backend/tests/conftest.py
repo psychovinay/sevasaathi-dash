@@ -40,3 +40,20 @@ def anon_client():
     client = httpx.Client(base_url=BASE_URL, timeout=10.0)
     yield client
     client.close()
+
+
+def _login_admin(email, password):
+    client = httpx.Client(base_url=BASE_URL, timeout=10.0)
+    r = client.post("/auth/admin/login", json={"email": email, "password": password})
+    assert r.status_code == 200, f"admin login failed for {email}: {r.text}"
+    token = client.cookies.get("ss_session")
+    assert token, f"no ss_session cookie returned for {email}"
+    client.headers["Cookie"] = f"ss_session={token}"
+    return client
+
+
+@pytest.fixture()
+def admin_client():
+    client = _login_admin("admin@sevasaathi.test", "AdminPass123")
+    yield client
+    client.close()

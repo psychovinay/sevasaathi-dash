@@ -1,6 +1,6 @@
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 import type {
-  AdminCreateWorkerInput, AdminOverview, ApiSuccess, AuthUser, Paginated, WorkerProfile, ActivationStatus, VerificationStatus,
+  AdminCreateWorkerInput, AdminOverview, AdminReports, ApiSuccess, AuthUser, Booking, CallLog, Paginated, WorkerProfile, ActivationStatus, VerificationStatus,
 } from "@/types/api";
 
 const unwrap = <T>(r: ApiSuccess<T>) => r.data;
@@ -28,6 +28,15 @@ export interface CustomerFilters {
   page?: number;
 }
 
+export interface CallFilters {
+  page?: number;
+}
+
+export interface AdminBookingFilters {
+  status?: string;
+  page?: number;
+}
+
 export const adminService = {
   overview: () => apiGet<ApiSuccess<AdminOverview>>("/admin/overview").then(unwrap),
   listWorkers: (f: WorkerFilters) => apiGet<ApiSuccess<Paginated<WorkerProfile>>>(`/admin/workers${qs({ ...f })}`).then(unwrap),
@@ -37,4 +46,7 @@ export const adminService = {
     apiPatch<ApiSuccess<WorkerProfile>>(`/admin/workers/${id}/status`, body).then(unwrap),
   listCustomers: (f: CustomerFilters) => apiGet<ApiSuccess<Paginated<AuthUser>>>(`/admin/customers${qs({ ...f })}`).then(unwrap),
   updateCustomerStatus: (id: string, isActive: boolean) => apiPatch<ApiSuccess<AuthUser>>(`/admin/customers/${id}/status`, { isActive }).then(unwrap),
+  listCalls: (f: CallFilters) => apiGet<ApiSuccess<Paginated<CallLog>>>(`/admin/calls${qs({ ...f })}`).then(unwrap),
+  listBookings: (f: AdminBookingFilters) => apiGet<ApiSuccess<Paginated<Booking>>>(`/admin/bookings${qs({ ...f })}`).then(unwrap),
+  reports: () => apiGet<ApiSuccess<AdminReports>>("/admin/reports").then(unwrap),
 };

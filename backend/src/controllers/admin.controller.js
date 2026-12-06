@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
 import WorkerProfile from "../models/WorkerProfile.js";
+import Booking, { BOOKING_STATUSES } from "../models/Booking.js";
 import CallLog from "../models/CallLog.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory, assertPhoneFree, hashPassword } from "./auth.controller.js";
+import { serializeBooking } from "./booking.controller.js";
 import { revokeAllSessions } from "../services/session.service.js";
 import { CHANNELS, VERIFICATION, ACTIVATION } from "../models/WorkerProfile.js";
 
@@ -160,4 +162,82 @@ export const listCalls = asyncHandler(async (req, res) => {
     CallLog.countDocuments(),
   ]);
   res.json({ success: true, data: { items, total, page, limit } });
+});
+
+// GET /api/admin/bookings?status&page&limit — every booking on the platform, newest first.
+export const listBookings = asyncHandler(async (req, res) => {
+  const { page, limit } = req.validatedQuery;
+  const filter = {};
+  if (BOOKING_STATUSES.includes(req.query.status)) filter.status = req.query.status;
+  const [items, total] = await Promise.all([
+    Booking.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate("worker", "fullName phone serviceCategory channel location")
+      .populate("customer", "name phone location")
+      .lean(),
+    Booking.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: { items: items.map(serializeBooking), total, page, limit } });
+});
+
+// GET /api/admin/reports — booking status breakdown, a 14-day booking trend, IVR call success
+// rate, and the top 5 workers by completed jobs.
+export const getReports = asyncHandler(async (_req, res) => {
+  const since = new Date();
+  since.setHours(0, 0, 0, 0);
+  since.setDate(since.getDate() - 13); // 14-day window including today
+
+  const [statusAgg, trendAgg, callAgg, topWorkersAgg] = await Promise.all([
+    Booking.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+    Booking.aggregate([
+      { $match: { createdAt: { $gte: since } } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
+    ]),
+    CallLog.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
+    Booking.aggregate([
+      { $match: { status: { $in: ["accepted", "completed"] } } },
+      { $group: { _id: "$worker", totalBookings: { $sum: 1 }, completedCount: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } } } },
+      { $sort: { completedCount: -1, totalBookings: -1 } },
+      { $limit: 5 },
+    ]),
+  ]);
+
+  const bookingsByStatus = Object.fromEntries(BOOKING_STATUSES.map((s) => [s, 0]));
+  statusAgg.forEach((r) => {
+    if (r._id in bookingsByStatus) bookingsByStatus[r._id] = r.count;
+  });
+
+  const trendMap = Object.fromEntries(trendAgg.map((r) => [r._id, r.count]));
+  const bookingsTrend = [];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(since);
+    d.setDate(since.getDate() + i);
+    const key = d.toISOString().slice(0, 10);
+    bookingsTrend.push({ date: key, count: trendMap[key] ?? 0 });
+  }
+
+  const callTotal = callAgg.reduce((sum, r) => sum + r.count, 0);
+  const callCompleted = callAgg.find((r) => r._id === "completed")?.count ?? 0;
+  const callFailed = callAgg.filter((r) => ["failed", "busy", "no-answer"].includes(r._id)).reduce((s, r) => s + r.count, 0);
+  const callStats = {
+    total: callTotal,
+    completed: callCompleted,
+    failed: callFailed,
+    successRate: callTotal ? Math.round((callCompleted / callTotal) * 1000) / 10 : 0,
+  };
+
+  const workerIds = topWorkersAgg.map((r) => r._id).filter(Boolean);
+  const workerDocs = await WorkerProfile.find({ _id: { $in: workerIds } }).select("fullName serviceCategory");
+  const workerMap = Object.fromEntries(workerDocs.map((w) => [String(w._id), w]));
+  const topWorkers = topWorkersAgg.map((r) => ({
+    workerId: String(r._id),
+    fullName: workerMap[String(r._id)]?.fullName ?? "Unknown",
+    serviceCategory: workerMap[String(r._id)]?.serviceCategory ?? "",
+    totalBookings: r.totalBookings,
+    completedCount: r.completedCount,
+  }));
+
+  res.json({ success: true, data: { bookingsByStatus, bookingsTrend, callStats, topWorkers } });
 });

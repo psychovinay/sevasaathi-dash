@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, CalendarX2, MapPin, Clock, IndianRupee, PhoneCall } from "lucide-react";
+import { ArrowLeft, CalendarX2, MapPin, Clock, IndianRupee, PhoneCall, MessageCircle } from "lucide-react";
+import { useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import { Button } from "@/components/ui/button";
 import { BookingStatusBadge } from "@/components/common/StatusBadge";
 import NegotiationPanel, { NegotiationHistory } from "@/components/common/NegotiationPanel";
+import MessageThread from "@/components/common/MessageThread";
 import { useMyBookings, useCancelBooking, useRespondToCounter } from "@/hooks/useBookings";
 import { useCategoryName, formatDate } from "@/lib/labels";
 import type { Booking } from "@/types/api";
@@ -24,6 +26,7 @@ function BookingCard({ booking }: { booking: Booking }) {
   const categoryName = useCategoryName();
   const cancel = useCancelBooking();
   const respond = useRespondToCounter();
+  const [chatOpen, setChatOpen] = useState(false);
   const cancellable = booking.status === "pending" || booking.status === "negotiating" || booking.status === "accepted";
   const ivrNote = booking.worker?.channel === "basic_phone" ? IVR_NOTE[booking.ivrStatus] : undefined;
 
@@ -44,6 +47,14 @@ function BookingCard({ booking }: { booking: Booking }) {
           </p>
         )}
         <NegotiationHistory booking={booking} />
+        <button
+          type="button"
+          onClick={() => setChatOpen(true)}
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700"
+          data-testid={`customer-booking-${booking.id}-message`}
+        >
+          <MessageCircle className="h-3.5 w-3.5" /> Message
+        </button>
       </div>
       <div className="flex flex-col items-start gap-3 sm:items-end">
         {booking.offeredPrice != null && (
@@ -63,6 +74,7 @@ function BookingCard({ booking }: { booking: Booking }) {
           </Button>
         )}
       </div>
+      <MessageThread bookingId={booking.id} title={booking.worker?.fullName ?? "Worker"} role="customer" open={chatOpen} onOpenChange={setChatOpen} />
     </article>
   );
 }
