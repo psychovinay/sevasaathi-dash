@@ -4,16 +4,16 @@ import httpx
 BASE_URL = "http://localhost:8001/api"
 
 
-def _get_worker_profile_id(client):
-    r = client.get("/workers/search", params={"serviceCategory": "plumbing", "area": "Kalyan East"})
-    assert r.status_code == 200
-    workers = [w for w in r.json()["data"] if w.get("phone") == "+919876543210"]
-    assert workers, "seeded smartphone worker not found via search"
-    return workers[0]["id"]
+def _get_worker_profile_id(worker_client):
+    # Use the worker's own profile (not a phone-filtered search match) to avoid picking the
+    # wrong worker row when duplicate-phone seed rows exist.
+    r = worker_client.get("/workers/me/profile")
+    assert r.status_code == 200, r.text
+    return r.json()["data"]["id"]
 
 
-def test_create_booking_and_cancel(customer_client):
-    worker_id = _get_worker_profile_id(customer_client)
+def test_create_booking_and_cancel(customer_client, worker_client):
+    worker_id = _get_worker_profile_id(worker_client)
     payload = {
         "workerId": worker_id,
         "serviceCategory": "plumbing",

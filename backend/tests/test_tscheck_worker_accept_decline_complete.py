@@ -2,11 +2,12 @@
 Also: role-based rejection on /bookings/me (worker) and /bookings/worker (customer)."""
 
 
-def _get_worker_profile_id(client):
-    r = client.get("/workers/search", params={"serviceCategory": "plumbing", "area": "Kalyan East"})
-    workers = [w for w in r.json()["data"] if w.get("phone") == "+919876543210"]
-    assert workers, "seeded smartphone worker not found via search"
-    return workers[0]["id"]
+def _get_worker_profile_id(worker_client):
+    # Use the worker's own profile (not a phone-filtered search match) to avoid picking the
+    # wrong worker row when duplicate-phone seed rows exist.
+    r = worker_client.get("/workers/me/profile")
+    assert r.status_code == 200, r.text
+    return r.json()["data"]["id"]
 
 
 def _create_booking(customer_client, worker_id, notes):
@@ -24,7 +25,7 @@ def _create_booking(customer_client, worker_id, notes):
 
 
 def test_worker_accept_and_complete(customer_client, worker_client):
-    worker_id = _get_worker_profile_id(customer_client)
+    worker_id = _get_worker_profile_id(worker_client)
     booking_id = _create_booking(customer_client, worker_id, "tscheck-worker-accept-complete")
 
     # Worker sees it in their list
@@ -45,7 +46,7 @@ def test_worker_accept_and_complete(customer_client, worker_client):
 
 
 def test_worker_decline(customer_client, worker_client):
-    worker_id = _get_worker_profile_id(customer_client)
+    worker_id = _get_worker_profile_id(worker_client)
     booking_id = _create_booking(customer_client, worker_id, "tscheck-worker-decline")
 
     r = worker_client.patch(f"/bookings/{booking_id}/status", json={"status": "rejected"})

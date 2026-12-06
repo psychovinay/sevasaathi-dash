@@ -54,6 +54,6 @@ def _login_admin(email, password):
 
 @pytest.fixture()
 def admin_client():
-    client = _login_admin("admin@sevasaathi.test", "AdminPass123")
+    client = _login_admin("admin@sevasaathi.in", "SevaAdmin@2026")
     yield client
     client.close()

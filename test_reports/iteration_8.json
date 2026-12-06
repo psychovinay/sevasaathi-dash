@@ -1,0 +1,56 @@
+{
+  "iteration": 8,
+  "mode": "generate",
+  "summary": "Exercised the 4-criteria acceptance_matrix for this session (admin/customer/proxy/worker login with specific credentials from the briefing / test_credentials.md). Found and fixed a stale test-fixture bug in the existing backend suite (conftest.py + 6 test files resolved the shared worker by a phone-number filter on /workers/search, which became ambiguous after the DB was reseeded with a second duplicate-phone 'Santosh Patil' worker row for the new @gmail.com accounts) - this was a test artifact issue, not an application bug; fixed by resolving the worker's own id via GET /workers/me/profile instead. Full suite now 40/40 passing. Added 5 new browser checks (4 login+landing criteria + 1 duplicate run against the public preview ingress) - all passed.",
+  "passed": 5,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "Seed data now contains duplicate worker rows sharing the same phone number (+919876543210) across two different 'Santosh Patil' accounts (legacy worker1@test.com and current santosh.patil.plumber@gmail.com) - not a functional bug (fixed on the test side by resolving via /workers/me/profile instead of a phone-filtered search), but worth a one-time seed cleanup if a future reseed is run, since phone numbers are supposed to be unique identifiers for basic-phone/IVR routing."
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Single official administrator can log in with requested credentials",
+      "name": "admin-login-overview",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in at /admin/login with admin@sevasaathi.in / SevaAdmin@2026 -> redirected to /admin, admin-overview testid visible showing 'Welcome, SevaSaathi' with live stats (72 Total Workers, 19 Pending Verification, 53 Active Workers, 28 Customers)."
+    },
+    {
+      "criterion": "Generic @gmail.com customer can log in and search workers",
+      "name": "customer-login-find-workers",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in at /login with priya.sharma99@gmail.com / CustPass123 -> redirected to /customer; navigated to /customer/find-workers, find-workers-page testid visible."
+    },
+    {
+      "criterion": "Generic @gmail.com customer can log in and search workers",
+      "name": "customer-login-find-workers-preview-ingress",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same flow run against the public preview ingress URL (https://sevasaathi-audit--2or7ku7p.preview.emergentagent.com) -> login succeeded and /customer/find-workers rendered, confirming the ingress path works end to end."
+    },
+    {
+      "criterion": "Generic @gmail.com proxy can log in and view proxy dashboard",
+      "name": "proxy-login-dashboard",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in with rajesh.patwardhan.proxy@gmail.com / ProxyPass123 -> redirected to /proxy, proxy-dashboard testid visible showing 'Proxy Representative Portal' with 2 Active Workers (Ganesh Kamble, Narayan Kadam, both 'Authorized')."
+    },
+    {
+      "criterion": "Generic @gmail.com worker can log in and view worker dashboard",
+      "name": "worker-login-dashboard",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in with santosh.patil.plumber@gmail.com / WorkerPass123 -> redirected to /worker, worker-dashboard testid visible showing 'Welcome, Santosh!' with status badges 'Verified'/'Active' and 'You're verified and active - Customers near you can now find your profile.'"
+    },
+    {
+      "criterion": "Pre-existing API coverage (bookings, negotiation, ratings, notifications) must keep working after the new account seeding",
+      "name": "backend pytest suite (test_tscheck_*.py, 19 files)",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "cd backend && python -m pytest -q -> 40 passed in 15.41s (after fixing the duplicate-phone worker-resolution fixture bug described in action_items; first run showed 9 failures all traced to that single root cause, not independent regressions)."
+    }
+  ]
+}

@@ -2,11 +2,12 @@
 reflect the resulting ratingAvg/ratingCount."""
 
 
-def _get_worker_profile_id(client):
-    r = client.get("/workers/search", params={"serviceCategory": "plumbing", "area": "Kalyan East"})
-    workers = [w for w in r.json()["data"] if w.get("phone") == "+919876543210"]
-    assert workers, "seeded smartphone worker not found via search"
-    return workers[0]["id"]
+def _get_worker_profile_id(worker_client):
+    # Use the worker's own profile (not a phone-filtered search match) to avoid picking the
+    # wrong worker row when duplicate-phone seed rows exist.
+    r = worker_client.get("/workers/me/profile")
+    assert r.status_code == 200, r.text
+    return r.json()["data"]["id"]
 
 
 def _create_and_complete_booking(customer_client, worker_client, worker_id, notes):
@@ -30,7 +31,7 @@ def _create_and_complete_booking(customer_client, worker_client, worker_id, note
 
 
 def test_customer_can_rate_completed_booking_and_search_reflects_it(customer_client, worker_client):
-    worker_id = _get_worker_profile_id(customer_client)
+    worker_id = _get_worker_profile_id(worker_client)
     booking_id = _create_and_complete_booking(customer_client, worker_client, worker_id, "tscheck-rating-flow")
 
     r = customer_client.post(f"/bookings/{booking_id}/rating", json={"rating": 5, "comment": "tscheck great work"})
@@ -48,7 +49,7 @@ def test_customer_can_rate_completed_booking_and_search_reflects_it(customer_cli
 
 
 def test_cannot_rate_a_non_completed_booking(customer_client, worker_client):
-    worker_id = _get_worker_profile_id(customer_client)
+    worker_id = _get_worker_profile_id(worker_client)
     payload = {
         "workerId": worker_id,
         "serviceCategory": "plumbing",

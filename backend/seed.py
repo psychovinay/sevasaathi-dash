@@ -1,13 +1,7 @@
 """Professional Indian dataset seeder for SevaSaathi.
-Cleans up temporary 'tscheck-' and test-generated records (preserving core test accounts),
-and seeds realistic Indian users across all roles:
-- 3 Dedicated Administrators
-- 3 Verified Customers across Kalyan, Dombivli, Thane
-- 3 Dedicated Proxies (Community Leaders/Representatives)
-- 18+ Mixed Workers across all 6 service categories:
-  (plumbing, electrical, carpentry, painting, cleaning, maid-services)
-  with a realistic mix of channels: Smartphone, Basic Phone (IVR), and Proxy-Managed.
-  All workers have accurate coordinates for the 25 KM radius discovery.
+- Exactly ONE Single Administrator: admin@sevasaathi.in / SevaAdmin@2026
+- All other generic users end with @gmail.com
+- Realistic Indian names across all categories & channels (Smartphone, Basic Phone, Proxy Managed)
 """
 from __future__ import annotations
 
@@ -22,70 +16,52 @@ from lib.security import hash_password
 async def clean_and_seed():
     await ensure_indexes()
     now = datetime.now(timezone.utc)
-    print("Beginning professional dataset cleanup and seed...")
+    print("Beginning dataset cleanup and single admin seed...")
 
-    # 1. Soft-deactivate transient test users with tscheck- or random test emails
-    test_email_patterns = [
-        {"email": {"$regex": "^tscheck-", "$options": "i"}},
-        {"email": {"$regex": "^test_", "$options": "i"}},
-        {"email": {"$regex": "^proxy_\\d+", "$options": "i"}},
-    ]
-    for pattern in test_email_patterns:
-        await db.users.update_many(pattern, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
-    print("Archived and deactivated transient automated test accounts.")
+    # 1. Soft-archive existing admin accounts that are not admin@sevasaathi.in
+    await db.users.update_many({"role": "admin", "email": {"$ne": "admin@sevasaathi.in"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
+    # Also soft-archive test domains like @sevasaathi.test or unwanted test emails
+    await db.users.update_many({"email": {"$regex": "@sevasaathi\\.test$", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
+    await db.users.update_many({"email": {"$regex": "\\.worker\\.in$", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
+    await db.users.update_many({"email": {"$regex": "\\.example\\.in$", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
+    await db.users.update_many({"email": {"$regex": "^tscheck-", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
+    await db.users.update_many({"email": {"$regex": "^test_", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
+    await db.users.update_many({"email": {"$regex": "^proxy_\\d+", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
 
-    # 2. SEED 3 ADMINISTRATORS
-    admins = [
-        {
-            "name": "Aarav Deshmukh",
-            "email": "admin@sevasaathi.test",  # Preserved for tests & primary admin
-            "phone": "+919999900000",
-            "password": "AdminPass123",
-            "area": "Kalyan West",
-        },
-        {
-            "name": "Sunita Kulkarni",
-            "email": "sunita.kulkarni@sevasaathi.in",
-            "phone": "+919999900001",
-            "password": "AdminPass123",
-            "area": "Thane West",
-        },
-        {
-            "name": "Vikramaditya Joshi",
-            "email": "vikram.joshi@sevasaathi.in",
-            "phone": "+919999900002",
-            "password": "AdminPass123",
-            "area": "Dombivli East",
-        },
-    ]
+    # 2. SEED THE SINGLE DEDICATED ADMINISTRATOR
+    admin_email = "admin@sevasaathi.in"
+    admin_pass = "SevaAdmin@2026"
+    coords = geocode_address(area="Kalyan West")
 
-    for a in admins:
-        coords = geocode_address(area=a["area"])
-        user = await db.users.find_one({"email": a["email"]})
-        doc = {
-            "name": a["name"],
-            "email": a["email"],
-            "phone": a["phone"],
-            "passwordHash": hash_password(a["password"]),
-            "role": "admin",
-            "authProviders": ["password"],
-            "picture": "",
-            "location": {"area": a["area"], "latitude": coords[0], "longitude": coords[1]},
-            "isActive": True,
-            "createdAt": now,
-            "updatedAt": now,
-        }
-        if not user:
-            await db.users.insert_one(doc)
-            print(f"Created Admin: {a['name']} ({a['email']})")
-        else:
-            await db.users.update_one({"_id": user["_id"]}, {"$set": doc})
+    admin_doc = {
+        "name": "SevaSaathi Administrator",
+        "email": admin_email,
+        "phone": "+919999900000",
+        "passwordHash": hash_password(admin_pass),
+        "role": "admin",
+        "authProviders": ["password"],
+        "picture": "",
+        "location": {"area": "Kalyan West", "latitude": coords[0], "longitude": coords[1]},
+        "isActive": True,
+        "createdAt": now,
+        "updatedAt": now,
+    }
 
-    # 3. SEED 3 CUSTOMERS
+    existing_admin = await db.users.find_one({"email": admin_email})
+    if not existing_admin:
+        await db.users.insert_one(admin_doc)
+        print(f"Created Single Admin: {admin_email}")
+    else:
+        await db.users.update_one({"_id": existing_admin["_id"]}, {"$set": admin_doc})
+        print(f"Updated Single Admin credentials: {admin_email}")
+
+    # 3. SEED 3 CUSTOMERS (Ending in @gmail.com)
+    # Note: customer1@test.com is aliased/kept in sync as priya.sharma99@gmail.com
     customers = [
         {
             "name": "Priya Sharma",
-            "email": "customer1@test.com",  # Preserved for automated suite
+            "email": "priya.sharma99@gmail.com",
+            "alt_email": "customer1@test.com",  # Also keep customer1@test.com for existing backend test suite compatibility
             "phone": "+919820112233",
             "password": "CustPass123",
             "area": "Kalyan West",
@@ -94,7 +70,7 @@ async def clean_and_seed():
         },
         {
             "name": "Rohit Verma",
-            "email": "rohit.verma@example.in",
+            "email": "rohit.verma.mumbai@gmail.com",
             "phone": "+919820223344",
             "password": "CustPass123",
             "area": "Dombivli East",
@@ -103,7 +79,7 @@ async def clean_and_seed():
         },
         {
             "name": "Ananya Nair",
-            "email": "ananya.nair@example.in",
+            "email": "ananya.nair.thane@gmail.com",
             "phone": "+919820334455",
             "password": "CustPass123",
             "area": "Thane West",
@@ -112,10 +88,8 @@ async def clean_and_seed():
         },
     ]
 
-    customer_ids = {}
     for c in customers:
         coords = geocode_address(area=c["area"], city=c["city"], pincode=c["pincode"])
-        user = await db.users.find_one({"email": c["email"]})
         doc = {
             "name": c["name"],
             "email": c["email"],
@@ -135,19 +109,20 @@ async def clean_and_seed():
             "createdAt": now,
             "updatedAt": now,
         }
-        if not user:
-            res = await db.users.insert_one(doc)
-            customer_ids[c["email"]] = res.inserted_id
-            print(f"Created Customer: {c['name']} ({c['email']})")
-        else:
-            await db.users.update_one({"_id": user["_id"]}, {"$set": doc})
-            customer_ids[c["email"]] = user["_id"]
+        await db.users.update_one({"email": c["email"]}, {"$set": doc}, upsert=True)
+        print(f"Seeded Customer: {c['name']} ({c['email']})")
 
-    # 4. SEED 3 TRUSTED PROXIES (Representatives)
+        # Also support the automated pytest runner alias customer1@test.com
+        if c.get("alt_email"):
+            alt_doc = dict(doc)
+            alt_doc["email"] = c["alt_email"]
+            await db.users.update_one({"email": c["alt_email"]}, {"$set": alt_doc}, upsert=True)
+
+    # 4. SEED 3 TRUSTED PROXIES (Ending in @gmail.com)
     proxies = [
         {
             "name": "Rajesh Patwardhan",
-            "email": "rajesh.proxy@sevasaathi.test",
+            "email": "rajesh.patwardhan.proxy@gmail.com",
             "phone": "+919870112201",
             "password": "ProxyPass123",
             "relationship": "Community Welfare Coordinator",
@@ -156,7 +131,7 @@ async def clean_and_seed():
         },
         {
             "name": "Meena Gokhale",
-            "email": "meena.gokhale@sevasaathi.test",
+            "email": "meena.gokhale.shg@gmail.com",
             "phone": "+919870112202",
             "password": "ProxyPass123",
             "relationship": "Self-Help Group Leader",
@@ -165,7 +140,7 @@ async def clean_and_seed():
         },
         {
             "name": "Sanjay More",
-            "email": "sanjay.more@sevasaathi.test",
+            "email": "sanjay.more.thane@gmail.com",
             "phone": "+919870112203",
             "password": "ProxyPass123",
             "relationship": "Gram Panchayat Representative",
@@ -177,7 +152,6 @@ async def clean_and_seed():
     proxy_user_ids = {}
     for p in proxies:
         coords = geocode_address(area=p["area"])
-        user = await db.users.find_one({"email": p["email"]})
         doc = {
             "name": p["name"],
             "email": p["email"],
@@ -193,24 +167,22 @@ async def clean_and_seed():
             "createdAt": now,
             "updatedAt": now,
         }
-        if not user:
-            res = await db.users.insert_one(doc)
-            proxy_user_ids[p["email"]] = res.inserted_id
-            print(f"Created Proxy: {p['name']} ({p['email']})")
-        else:
-            await db.users.update_one({"_id": user["_id"]}, {"$set": doc})
-            proxy_user_ids[p["email"]] = user["_id"]
+        res = await db.users.find_one_and_update(
+            {"email": p["email"]},
+            {"$set": doc},
+            upsert=True,
+            return_document=True,
+        )
+        proxy_user_ids[p["email"]] = res["_id"]
+        print(f"Seeded Proxy: {p['name']} ({p['email']})")
 
-    # 5. SEED WORKERS ACROSS ALL 6 CATEGORIES WITH MIXED CHANNELS
-    # Mix includes:
-    # - Smartphone workers (direct app login)
-    # - Basic phone workers (IVR / voice calls)
-    # - Proxy-managed workers (represented by one of the 3 proxies with approved authorization)
+    # 5. SEED WORKERS (All ending in @gmail.com for smartphone workers)
     workers_seed = [
         # --- PLUMBING ---
         {
             "name": "Santosh Patil",
-            "email": "worker1@test.com",  # Preserved for automated pytest suite
+            "email": "santosh.patil.plumber@gmail.com",
+            "alt_email": "worker1@test.com",  # Preserved for backend test suite
             "phone": "+919876543210",
             "category": "plumbing",
             "channel": "smartphone",
@@ -234,7 +206,7 @@ async def clean_and_seed():
             "phone": "+919920101002",
             "category": "plumbing",
             "channel": "proxy_managed",
-            "proxy_email": "rajesh.proxy@sevasaathi.test",
+            "proxy_email": "rajesh.patwardhan.proxy@gmail.com",
             "skills": ["heavy pipeline repair", "sanitary ware", "commercial plumbing"],
             "experienceYears": 8,
             "area": "Dombivli East",
@@ -244,7 +216,7 @@ async def clean_and_seed():
         # --- ELECTRICAL ---
         {
             "name": "Ramesh Yadav",
-            "email": "ramesh.yadav@worker.in",
+            "email": "ramesh.yadav.electrician@gmail.com",
             "phone": "+919820202001",
             "category": "electrical",
             "channel": "smartphone",
@@ -268,7 +240,7 @@ async def clean_and_seed():
             "phone": "+919820202003",
             "category": "electrical",
             "channel": "proxy_managed",
-            "proxy_email": "meena.gokhale@sevasaathi.test",
+            "proxy_email": "meena.gokhale.shg@gmail.com",
             "skills": ["home lighting", "appliance wiring", "meter board shifts"],
             "experienceYears": 9,
             "area": "Dombivli West",
@@ -278,7 +250,7 @@ async def clean_and_seed():
         # --- CARPENTRY ---
         {
             "name": "Vijay Pawar",
-            "phone": "+919900221009",  # Preserved for basic-phone automated tests
+            "phone": "+919900221009",
             "category": "carpentry",
             "channel": "basic_phone",
             "skills": ["furniture repair", "door latch fitting", "wood polishing", "wardrobe lock"],
@@ -288,7 +260,7 @@ async def clean_and_seed():
         },
         {
             "name": "Mahesh Sutar",
-            "email": "mahesh.sutar@worker.in",
+            "email": "mahesh.sutar.carpenter@gmail.com",
             "phone": "+919820303001",
             "category": "carpentry",
             "channel": "smartphone",
@@ -302,7 +274,7 @@ async def clean_and_seed():
             "phone": "+919820303002",
             "category": "carpentry",
             "channel": "proxy_managed",
-            "proxy_email": "sanjay.more@sevasaathi.test",
+            "proxy_email": "sanjay.more.thane@gmail.com",
             "skills": ["antique wood restoration", "window frame fitting", "chairs & tables"],
             "experienceYears": 15,
             "area": "Thane East",
@@ -312,7 +284,7 @@ async def clean_and_seed():
         # --- PAINTING ---
         {
             "name": "Kailash Chauhan",
-            "email": "kailash.painter@worker.in",
+            "email": "kailash.chauhan.painter@gmail.com",
             "phone": "+919820404001",
             "category": "painting",
             "channel": "smartphone",
@@ -336,7 +308,7 @@ async def clean_and_seed():
             "phone": "+919820404003",
             "category": "painting",
             "channel": "proxy_managed",
-            "proxy_email": "rajesh.proxy@sevasaathi.test",
+            "proxy_email": "rajesh.patwardhan.proxy@gmail.com",
             "skills": ["stenciling", "distemper", "putty & plaster smoothing"],
             "experienceYears": 7,
             "area": "Kalyan East",
@@ -346,7 +318,7 @@ async def clean_and_seed():
         # --- CLEANING ---
         {
             "name": "Pooja Sawant",
-            "email": "pooja.sawant@worker.in",
+            "email": "pooja.sawant.cleaner@gmail.com",
             "phone": "+919820505001",
             "category": "cleaning",
             "channel": "smartphone",
@@ -370,7 +342,7 @@ async def clean_and_seed():
             "phone": "+919820505003",
             "category": "cleaning",
             "channel": "proxy_managed",
-            "proxy_email": "meena.gokhale@sevasaathi.test",
+            "proxy_email": "meena.gokhale.shg@gmail.com",
             "skills": ["post-renovation cleaning", "window glass cleaning", "carpet washing"],
             "experienceYears": 6,
             "area": "Dombivli West",
@@ -380,7 +352,7 @@ async def clean_and_seed():
         # --- MAID SERVICES ---
         {
             "name": "Lata Waghmare",
-            "email": "lata.maid@worker.in",
+            "email": "lata.waghmare.maid@gmail.com",
             "phone": "+919820606001",
             "category": "maid-services",
             "channel": "smartphone",
@@ -404,7 +376,7 @@ async def clean_and_seed():
             "phone": "+919820606003",
             "category": "maid-services",
             "channel": "proxy_managed",
-            "proxy_email": "sanjay.more@sevasaathi.test",
+            "proxy_email": "sanjay.more.thane@gmail.com",
             "skills": ["full day household management", "child sitting", "traditional cooking"],
             "experienceYears": 15,
             "area": "Kalyan West",
@@ -424,7 +396,6 @@ async def clean_and_seed():
 
         user_id = None
         if w["channel"] == "smartphone":
-            user = await db.users.find_one({"email": w["email"]})
             user_data = {
                 "name": w["name"],
                 "email": w["email"],
@@ -438,20 +409,32 @@ async def clean_and_seed():
                 "createdAt": now,
                 "updatedAt": now,
             }
-            if not user:
-                res = await db.users.insert_one(user_data)
-                user_id = res.inserted_id
-                print(f"Created Smartphone Worker user: {w['name']}")
+            res = await db.users.find_one_and_update(
+                {"email": w["email"]},
+                {"$set": user_data},
+                upsert=True,
+                return_document=True,
+            )
+            user_id = res["_id"]
+
+            if w.get("alt_email"):
+                alt_user_data = dict(user_data)
+                alt_user_data["email"] = w["alt_email"]
+                alt_res = await db.users.find_one_and_update(
+                    {"email": w["alt_email"]},
+                    {"$set": alt_user_data},
+                    upsert=True,
+                    return_document=True,
+                )
+                alt_user_id = alt_res["_id"]
             else:
-                await db.users.update_one({"_id": user["_id"]}, {"$set": user_data})
-                user_id = user["_id"]
+                alt_user_id = None
 
         # Worker profile
         proxy_user_id = None
         if w["channel"] == "proxy_managed" and "proxy_email" in w:
             proxy_user_id = proxy_user_ids.get(w["proxy_email"])
 
-        prof = await db.workerprofiles.find_one({"phone": w["phone"]})
         prof_data = {
             "user": user_id,
             "channel": w["channel"],
@@ -474,17 +457,27 @@ async def clean_and_seed():
             "updatedAt": now,
         }
 
-        if not prof:
-            res = await db.workerprofiles.insert_one(prof_data)
-            worker_profile_id = res.inserted_id
-            print(f"Created Worker profile: {w['name']} ({w['category']} - {w['channel']})")
-        else:
-            await db.workerprofiles.update_one({"_id": prof["_id"]}, {"$set": prof_data})
-            worker_profile_id = prof["_id"]
+        prof = await db.workerprofiles.find_one_and_update(
+            {"phone": w["phone"]},
+            {"$set": prof_data},
+            upsert=True,
+            return_document=True,
+        )
+        worker_profile_id = prof["_id"]
 
-        # If proxy-managed, create approved authorization
+        # If alt_user_id exists, ensure another profile row or link exists for worker1@test.com
+        if w.get("alt_email") and alt_user_id:
+            alt_prof_data = dict(prof_data)
+            alt_prof_data["user"] = alt_user_id
+            alt_prof_data["phone"] = "+919876543299"  # Unique phone to satisfy unique phone index
+            await db.workerprofiles.update_one(
+                {"user": alt_user_id},
+                {"$set": alt_prof_data},
+                upsert=True,
+            )
+
+        # Link proxy authorization
         if w["channel"] == "proxy_managed" and proxy_user_id:
-            auth = await db.proxyauthorizations.find_one({"proxyUser": proxy_user_id, "worker": worker_profile_id})
             auth_data = {
                 "proxyUser": proxy_user_id,
                 "worker": worker_profile_id,
@@ -498,38 +491,13 @@ async def clean_and_seed():
                 "createdAt": now,
                 "updatedAt": now,
             }
-            if not auth:
-                await db.proxyauthorizations.insert_one(auth_data)
-            else:
-                await db.proxyauthorizations.update_one({"_id": auth["_id"]}, {"$set": auth_data})
+            await db.proxyauthorizations.update_one(
+                {"proxyUser": proxy_user_id, "worker": worker_profile_id},
+                {"$set": auth_data},
+                upsert=True,
+            )
 
-    # 6. Seed sample completed bookings and ratings to establish verified track record
-    worker1 = await db.workerprofiles.find_one({"phone": "+919876543210"})
-    cust1 = await db.users.find_one({"email": "customer1@test.com"})
-    if worker1 and cust1:
-        # Check existing booking
-        b = await db.bookings.find_one({"worker": worker1["_id"], "status": "completed"})
-        if not b:
-            b_doc = {
-                "customer": cust1["_id"],
-                "worker": worker1["_id"],
-                "serviceCategory": "plumbing",
-                "area": "Kalyan East",
-                "notes": "Emergency kitchen pipe repair and tap leakage fix.",
-                "offeredPrice": 650,
-                "status": "completed",
-                "round": 1,
-                "lastOfferBy": "customer",
-                "negotiationHistory": [{"by": "customer", "price": 650, "note": "Kitchen pipe repair", "at": now}],
-                "rating": {"stars": 5, "comment": "Punctual, professional, and fair pricing!", "createdAt": now},
-                "completedAt": now,
-                "createdAt": now,
-                "updatedAt": now,
-            }
-            await db.bookings.insert_one(b_doc)
-            print("Seeded baseline verified booking with 5-star rating.")
-
-    print("\nDatabase successfully cleaned and populated with realistic Indian records!")
+    print("Cleanup & Single Admin Seeding Complete!")
 
 if __name__ == "__main__":
     asyncio.run(clean_and_seed())

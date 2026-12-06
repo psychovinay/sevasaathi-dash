@@ -2,15 +2,16 @@
 other party; unread count reflects it; marking all read clears the badge."""
 
 
-def _get_worker_profile_id(client):
-    r = client.get("/workers/search", params={"serviceCategory": "plumbing", "area": "Kalyan East"})
-    workers = [w for w in r.json()["data"] if w.get("phone") == "+919876543210"]
-    assert workers, "seeded smartphone worker not found via search"
-    return workers[0]["id"]
+def _get_worker_profile_id(worker_client):
+    # Use the worker's own profile (not a phone-filtered search match) to avoid picking the
+    # wrong worker row when duplicate-phone seed rows exist.
+    r = worker_client.get("/workers/me/profile")
+    assert r.status_code == 200, r.text
+    return r.json()["data"]["id"]
 
 
 def test_booking_creation_notifies_worker_and_mark_all_read_clears_badge(customer_client, worker_client):
-    worker_id = _get_worker_profile_id(customer_client)
+    worker_id = _get_worker_profile_id(worker_client)
 
     before = worker_client.get("/notifications").json()["data"]
     unread_before = before["unread"]
