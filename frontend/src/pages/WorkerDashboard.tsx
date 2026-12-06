@@ -8,7 +8,12 @@ import SampleDataBadge from "@/components/common/SampleDataBadge";
 import ToggleSwitch from "@/components/common/ToggleSwitch";
 import { Button } from "@/components/ui/button";
 import { comingSoon } from "@/lib/comingSoon";
-import { PLACEHOLDER_JOB_REQUESTS, PLACEHOLDER_WORKER, PLACEHOLDER_WORKER_STATS, type PlaceholderJobRequest } from "@/data/placeholders";
+import { PLACEHOLDER_JOB_REQUESTS, PLACEHOLDER_WORKER_STATS, type PlaceholderJobRequest } from "@/data/placeholders";
+import { useMe } from "@/hooks/useAuth";
+import { ActivationBadge, VerificationBadge } from "@/components/common/StatusBadge";
+import { DAY_LABELS, SHIFT_LABELS, formatPhone, useCategoryName } from "@/lib/labels";
+import type { WorkerProfile } from "@/types/api";
+import { ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
 
 const STAT_ICONS = { requests: Inbox, bookings: CalendarCheck, earnings: Wallet } as const;
 
@@ -63,26 +68,63 @@ function JobRequestCard({ job }: { job: PlaceholderJobRequest }) {
   );
 }
 
+function ProfileStatusCard({ profile }: { profile: WorkerProfile }) {
+  const categoryName = useCategoryName();
+  const live = profile.verificationStatus === "verified" && profile.activationStatus === "active";
+  const banner =
+    profile.verificationStatus === "pending"
+      ? { icon: ShieldAlert, tone: "border-amber-200 bg-amber-50 text-amber-800", title: "Your profile is awaiting verification", body: "Our team will review your details shortly. You'll start receiving jobs once you're verified and activated." }
+      : profile.verificationStatus === "rejected"
+        ? { icon: ShieldX, tone: "border-red-200 bg-red-50 text-red-800", title: "Your profile could not be verified", body: "Please contact SevaSaathi support to update your details." }
+        : live
+          ? { icon: ShieldCheck, tone: "border-emerald-200 bg-emerald-50 text-emerald-800", title: "You're verified and active", body: "Customers near you can now find your profile." }
+          : { icon: ShieldAlert, tone: "border-slate-200 bg-slate-50 text-slate-700", title: "You're verified but currently inactive", body: "An admin has paused your profile. Contact support to reactivate it." };
+  return (
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)]" data-testid="worker-profile-card">
+      <div className={`flex items-start gap-3 rounded-xl border px-4 py-3 ${banner.tone}`} data-testid="worker-status-banner">
+        <banner.icon className="mt-0.5 h-5 w-5 shrink-0" />
+        <div>
+          <p className="text-sm font-bold">{banner.title}</p>
+          <p className="text-sm opacity-90">{banner.body}</p>
+        </div>
+      </div>
+      <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div><dt className="text-xs text-slate-500">Status</dt><dd className="mt-1 flex gap-1.5"><VerificationBadge status={profile.verificationStatus} testId="worker-verification-badge" /><ActivationBadge status={profile.activationStatus} testId="worker-activation-badge" /></dd></div>
+        <div><dt className="text-xs text-slate-500">Service</dt><dd className="mt-0.5 font-semibold text-slate-900" data-testid="worker-profile-category">{categoryName(profile.serviceCategory)} · {profile.experienceYears} yrs</dd></div>
+        <div><dt className="text-xs text-slate-500">Area</dt><dd className="mt-0.5 font-semibold text-slate-900">{profile.location.area}{profile.location.city ? `, ${profile.location.city}` : ""}</dd></div>
+        <div><dt className="text-xs text-slate-500">Availability</dt><dd className="mt-0.5 font-semibold text-slate-900">{profile.availability.days.map((d) => DAY_LABELS[d]).join(", ")} · {SHIFT_LABELS[profile.availability.shift].split(" (")[0]}</dd></div>
+        <div><dt className="text-xs text-slate-500">Mobile</dt><dd className="mt-0.5 font-semibold text-slate-900">{formatPhone(profile.phone)}</dd></div>
+        <div><dt className="text-xs text-slate-500">Language</dt><dd className="mt-0.5 font-semibold text-slate-900">{profile.preferredLanguage}</dd></div>
+        <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Skills</dt><dd className="mt-0.5 font-semibold text-slate-900">{profile.skills.length ? profile.skills.join(", ") : "—"}</dd></div>
+      </dl>
+    </section>
+  );
+}
+
 export default function WorkerDashboard() {
+  const { data: me } = useMe();
+  const firstName = me?.user.name.split(" ")[0] ?? "";
   return (
     <DashboardLayout
       role="worker"
       topbarRight={
         <>
           <OnlineToggle />
-          <UserChip name={PLACEHOLDER_WORKER.fullName} initials="SJ" testId="topbar-worker-profile" />
+          <UserChip />
         </>
       }
     >
       <div className="space-y-8 animate-fade-up" data-testid="worker-dashboard">
         <section>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-[28px]" data-testid="worker-welcome-title">Welcome, {PLACEHOLDER_WORKER.firstName}! 👋</h1>
-            <SampleDataBadge />
+            <h1 className="text-2xl font-bold text-slate-900 sm:text-[28px]" data-testid="worker-welcome-title">Welcome, {firstName}! 👋</h1>
           </div>
           <p className="mt-1 text-slate-600">Here are your latest job opportunities.</p>
         </section>
 
+        {me?.workerProfile && <ProfileStatusCard profile={me.workerProfile} />}
+
+        <SectionHeader title="Your activity" className="-mb-4"><SampleDataBadge label="Sample data — bookings arrive in a later phase" /></SectionHeader>
         <section className="grid gap-4 sm:grid-cols-3" data-testid="worker-stats">
           {PLACEHOLDER_WORKER_STATS.map((s) => (
             <StatCard key={s.key} label={s.label} value={s.value} icon={STAT_ICONS[s.icon]} tone={s.tone} testId={`worker-stat-${s.key}`} />

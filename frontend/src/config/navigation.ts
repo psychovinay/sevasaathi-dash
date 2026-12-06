@@ -4,7 +4,8 @@ import {
   Users, UserPlus, UserCheck, Briefcase, PhoneCall, BarChart3,
 } from "lucide-react";
 
-export type Role = "customer" | "worker" | "admin";
+import type { Role } from "@/types/api";
+export type { Role };
 
 export interface NavItem {
   key: string;
@@ -34,22 +35,16 @@ export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
     { key: "availability", label: "Availability", icon: Clock },
   ],
   admin: [
-    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { key: "workers", label: "Workers", icon: Users },
-    { key: "add-worker", label: "Add Worker", icon: UserPlus, path: "/admin" },
-    { key: "customers", label: "Customers", icon: UserCheck },
+    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/admin" },
+    { key: "workers", label: "Workers", icon: Users, path: "/admin/workers" },
+    { key: "add-worker", label: "Add Worker", icon: UserPlus, path: "/admin/workers/new" },
+    { key: "customers", label: "Customers", icon: UserCheck, path: "/admin/customers" },
     { key: "bookings", label: "Bookings", icon: Briefcase },
     { key: "ivr-logs", label: "IVR Logs", icon: PhoneCall },
     { key: "reports", label: "Reports", icon: BarChart3 },
   ],
 };
 
-export const PREVIEW_ROUTES = [
-  { key: "landing", label: "Landing", path: "/" },
-  { key: "customer", label: "Customer", path: "/customer" },
-  { key: "worker", label: "Worker", path: "/worker" },
-  { key: "admin", label: "Admin", path: "/admin" },
-] as const;
 
 export const PUBLIC_NAV = [
   { label: "Home", href: "#home" },

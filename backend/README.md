@@ -17,4 +17,10 @@ backend/
     seed/                 # idempotent reference-data seeds
 ```
 
-Env: `PORT`, `NODE_ENV`, `MONGODB_URI` (secret), `MONGODB_DB_NAME`, `CORS_ORIGINS`.
+Env: `PORT`, `NODE_ENV`, `MONGODB_URI` (secret), `MONGODB_FALLBACK_URI`, `MONGODB_DB_NAME`, `CORS_ORIGINS`, `SESSION_TTL_DAYS`.
+
+Create or reset the admin (server only):
+
+```
+ADMIN_PASSWORD='<strong password>' yarn create-admin --email admin@example.com --name "Admin Name"
+```

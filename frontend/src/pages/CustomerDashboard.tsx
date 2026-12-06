@@ -4,20 +4,23 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import ServiceGrid from "@/components/common/ServiceGrid";
 import SectionHeader from "@/components/common/SectionHeader";
-import SampleDataBadge from "@/components/common/SampleDataBadge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useServiceCategories } from "@/hooks/useApi";
 import { comingSoon } from "@/lib/comingSoon";
 import { IMAGES } from "@/config/assets";
-import { PLACEHOLDER_CUSTOMER, PLACEHOLDER_LOCATIONS, PLACEHOLDER_SERVICE_NAMES } from "@/data/placeholders";
+import { PLACEHOLDER_LOCATIONS, PLACEHOLDER_SERVICE_NAMES } from "@/data/placeholders";
+import { useMe } from "@/hooks/useAuth";
 
 function SearchCard() {
   const { data } = useServiceCategories();
   const services = data && data.length > 0 ? data.map((c) => c.name) : PLACEHOLDER_SERVICE_NAMES;
   const [service, setService] = useState("Plumbing");
-  const [location, setLocation] = useState(PLACEHOLDER_CUSTOMER.location);
+  const { data: me } = useMe();
+  const myArea = me?.user.location.area;
+  const locations = myArea && !PLACEHOLDER_LOCATIONS.includes(myArea) ? [myArea, ...PLACEHOLDER_LOCATIONS] : PLACEHOLDER_LOCATIONS;
+  const [location, setLocation] = useState(myArea || PLACEHOLDER_LOCATIONS[0]);
 
   return (
     <div className="relative z-10 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5" data-testid="customer-search-card">
@@ -40,7 +43,7 @@ function SearchCard() {
               <SelectValue>{(v) => v as string}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {PLACEHOLDER_LOCATIONS.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+              {locations.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -53,15 +56,16 @@ function SearchCard() {
 }
 
 export default function CustomerDashboard() {
+  const { data: me } = useMe();
+  const firstName = me?.user.name.split(" ")[0] ?? "";
   return (
-    <DashboardLayout role="customer" topbarRight={<UserChip name={PLACEHOLDER_CUSTOMER.fullName} initials="RP" testId="topbar-customer-profile" showBell />}>
+    <DashboardLayout role="customer" topbarRight={<UserChip showBell />}>
       <div className="space-y-8 animate-fade-up" data-testid="customer-dashboard">
         <section className="relative rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)] sm:p-6" data-testid="customer-welcome">
           <div className="flex items-start justify-between gap-4">
             <div className="pt-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold text-slate-900 sm:text-[28px]" data-testid="customer-welcome-title">Welcome, {PLACEHOLDER_CUSTOMER.firstName}! 👋</h1>
-                <SampleDataBadge label="Sample profile" />
+                <h1 className="text-2xl font-bold text-slate-900 sm:text-[28px]" data-testid="customer-welcome-title">Welcome, {firstName}! 👋</h1>
               </div>
               <p className="mt-1 text-slate-600">Find reliable local service providers near you.</p>
             </div>

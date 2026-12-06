@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BadgeCheck, Users, UserRound, LayoutGrid, Smartphone, PhoneCall, Search, Handshake, ShieldCheck, Wrench, Briefcase } from "lucide-react";
-import PreviewSwitcher from "@/components/layout/PreviewSwitcher";
 import PublicNavbar from "@/components/layout/PublicNavbar";
 import PublicFooter from "@/components/layout/PublicFooter";
 import ServiceGrid from "@/components/common/ServiceGrid";
@@ -31,9 +30,9 @@ function Hero() {
             Connect with trusted local service providers or find job opportunities — with or without a smartphone.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#get-started" className="inline-flex h-12 items-center gap-2 rounded-lg bg-blue-600 px-6 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-colors duration-150 hover:bg-blue-700" data-testid="hero-get-started-button">
+            <Link to="/register" className="inline-flex h-12 items-center gap-2 rounded-lg bg-blue-600 px-6 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-colors duration-150 hover:bg-blue-700" data-testid="hero-get-started-button">
               Get Started <ArrowRight className="h-4 w-4" />
-            </a>
+            </Link>
             <a href="#how-it-works" className="inline-flex h-12 items-center rounded-lg border border-slate-300 bg-white px-6 text-[15px] font-semibold text-slate-800 transition-colors duration-150 hover:border-blue-300 hover:text-blue-700" data-testid="hero-how-it-works-button">
               How It Works
             </a>
@@ -79,7 +78,7 @@ function Hero() {
 
 function Services() {
   return (
-    <section id="services" className="scroll-mt-28 py-16 sm:py-20" data-testid="landing-services">
+    <section id="services" className="scroll-mt-20 py-16 sm:py-20" data-testid="landing-services">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 max-w-2xl">
           <p className="text-sm font-semibold text-blue-600">Services</p>
@@ -94,7 +93,7 @@ function Services() {
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-28 bg-white py-16 sm:py-20" data-testid="landing-how-it-works">
+    <section id="how-it-works" className="scroll-mt-20 bg-white py-16 sm:py-20" data-testid="landing-how-it-works">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 max-w-2xl">
           <p className="text-sm font-semibold text-blue-600">How It Works</p>
@@ -119,7 +118,7 @@ function HowItWorks() {
 
 function About() {
   return (
-    <section id="about" className="scroll-mt-28 py-16 sm:py-20" data-testid="landing-about">
+    <section id="about" className="scroll-mt-20 py-16 sm:py-20" data-testid="landing-about">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:px-8">
         <div>
           <p className="text-sm font-semibold text-blue-600">About SevaSaathi</p>
@@ -148,28 +147,28 @@ function About() {
 
 function GetStarted() {
   return (
-    <section id="get-started" className="scroll-mt-28 pb-20" data-testid="landing-get-started">
+    <section id="get-started" className="scroll-mt-20 pb-20" data-testid="landing-get-started">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-blue-600 px-6 py-10 text-white sm:px-10 lg:py-12">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-lg">
               <h2 className="text-3xl font-bold">Get started with SevaSaathi</h2>
-              <p className="mt-2 text-blue-100">Sign-up opens in Phase 2. For now, preview the experience for each role.</p>
+              <p className="mt-2 text-blue-100">Create a free account in under a minute — as a customer or as a worker.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Link to="/customer" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-customer-link">
+              <Link to="/register?role=customer" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-customer-link">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Wrench className="h-5 w-5" /></span>
                 <span className="flex-1">
                   <span className="block font-semibold">I need a service</span>
-                  <span className="block text-xs text-slate-500">Preview customer dashboard</span>
+                  <span className="block text-xs text-slate-500">Sign up as a customer</span>
                 </span>
                 <ArrowRight className="h-4 w-4 text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
-              <Link to="/worker" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-worker-link">
+              <Link to="/register?role=worker" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-worker-link">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><Briefcase className="h-5 w-5" /></span>
                 <span className="flex-1">
                   <span className="block font-semibold">I'm looking for work</span>
-                  <span className="block text-xs text-slate-500">Preview worker dashboard</span>
+                  <span className="block text-xs text-slate-500">Sign up as a worker</span>
                 </span>
                 <ArrowRight className="h-4 w-4 text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
@@ -184,7 +183,6 @@ function GetStarted() {
 export default function Landing() {
   return (
     <div className="min-h-screen bg-slate-50" data-testid="landing-page">
-      <PreviewSwitcher />
       <PublicNavbar />
       <main>
         <Hero />

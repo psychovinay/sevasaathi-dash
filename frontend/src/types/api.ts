@@ -6,6 +6,11 @@ export interface ApiSuccess<T> {
   data: T;
 }
 
+export interface ApiErrorBody {
+  success: false;
+  error: { message: string; status: number; details?: { field: string; message: string }[] };
+}
+
 export type ServiceColor = "blue" | "purple" | "sky" | "amber" | "orange" | "indigo" | "green";
 
 // backend/src/models/ServiceCategory.js
@@ -31,6 +36,115 @@ export interface HealthStatus {
     state: "disconnected" | "connected" | "connecting" | "disconnecting" | "unknown";
     name: string | null;
     configured: boolean;
+    target: "atlas" | "local" | null;
   };
   timestamp: string;
+}
+
+// backend/src/models/User.js
+export type Role = "customer" | "worker" | "admin";
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: Role;
+  authProviders: ("password" | "google")[];
+  picture: string;
+  location: { area: string };
+  isActive: boolean;
+  lastLoginAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// backend/src/models/WorkerProfile.js
+export const LANGUAGES = ["Marathi", "Hindi", "English", "Gujarati", "Kannada", "Tamil", "Telugu", "Bengali"] as const;
+export const WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export const SHIFTS = ["morning", "afternoon", "evening", "full_day", "flexible"] as const;
+
+export type Language = (typeof LANGUAGES)[number];
+export type WeekDay = (typeof WEEK_DAYS)[number];
+export type Shift = (typeof SHIFTS)[number];
+export type WorkerChannel = "smartphone" | "basic_phone";
+export type VerificationStatus = "pending" | "verified" | "rejected";
+export type ActivationStatus = "active" | "inactive";
+
+export interface WorkerProfile {
+  id: string;
+  user: string | null;
+  channel: WorkerChannel;
+  fullName: string;
+  phone: string;
+  skills: string[];
+  serviceCategory: string;
+  experienceYears: number;
+  location: { area: string; city: string; pincode: string };
+  preferredLanguage: Language;
+  availability: { days: WeekDay[]; shift: Shift };
+  ivrEnabled: boolean;
+  verificationStatus: VerificationStatus;
+  activationStatus: ActivationStatus;
+  registeredBy: "self" | "admin";
+  registeredByAdmin: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// GET /api/auth/me and every login/register response
+export interface MePayload {
+  user: AuthUser;
+  workerProfile: WorkerProfile | null;
+}
+
+// Request bodies (backend/src/validators/schemas.js)
+export interface WorkerProfileInput {
+  phone: string;
+  skills: string[];
+  serviceCategory: string;
+  experienceYears: number;
+  location: { area: string; city: string; pincode: string };
+  preferredLanguage: Language | "";
+  availability: { days: WeekDay[]; shift: Shift };
+}
+
+export interface RegisterCustomerInput {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  area?: string;
+}
+
+export interface RegisterWorkerInput extends WorkerProfileInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export type AdminCreateWorkerInput = WorkerProfileInput & {
+  fullName: string;
+  verificationStatus: VerificationStatus;
+  activationStatus: ActivationStatus;
+} & ({ channel: "basic_phone" } | { channel: "smartphone"; email: string; password: string });
+
+// GET /api/admin/overview
+export interface AdminOverview {
+  workers: { total: number; smartphone: number; basicPhone: number; pendingVerification: number; active: number };
+  customers: { total: number; active: number };
+  recentWorkers: WorkerProfile[];
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
 }

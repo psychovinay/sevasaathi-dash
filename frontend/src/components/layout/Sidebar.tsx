@@ -59,8 +59,8 @@ export default function Sidebar({ role, onNavigate }: SidebarProps) {
         )}
       </nav>
       <div className="m-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
-        <p className="text-xs font-semibold text-blue-800">Phase 1 preview</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-blue-700/80">Only highlighted screens are built. Other sections arrive in later phases.</p>
+        <p className="text-xs font-semibold text-blue-800">More coming soon</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-blue-700/80">Items without a page yet (bookings, messages, IVR logs, reports) arrive in later modules.</p>
       </div>
     </div>
   );

@@ -4,12 +4,14 @@ import Logo from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { PUBLIC_NAV } from "@/config/navigation";
-import { comingSoon } from "@/lib/comingSoon";
+import { Link } from "react-router-dom";
+import { useMe, homeFor } from "@/hooks/useAuth";
 
 export default function PublicNavbar() {
   const [open, setOpen] = useState(false);
+  const { data: me } = useMe();
   return (
-    <header className="sticky top-10 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-md" data-testid="public-navbar">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur-md" data-testid="public-navbar">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Logo />
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
@@ -20,12 +22,20 @@ export default function PublicNavbar() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="outline" className="h-10 border-blue-600 px-5 text-blue-600 hover:bg-blue-50 hover:text-blue-700" onClick={() => comingSoon("Login")} data-testid="nav-login-button">
-            Login
-          </Button>
-          <a href="#get-started" className="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-blue-700" data-testid="nav-get-started-button">
-            Get Started
-          </a>
+          {me ? (
+            <Link to={homeFor(me)} className="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-blue-700" data-testid="nav-dashboard-button">
+              Go to Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="inline-flex h-10 items-center rounded-lg border border-blue-600 px-5 text-sm font-semibold text-blue-600 transition-colors duration-150 hover:bg-blue-50" data-testid="nav-login-button">
+                Login
+              </Link>
+              <Link to="/register" className="inline-flex h-10 items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-blue-700" data-testid="nav-get-started-button">
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
         <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(true)} aria-label="Open menu" data-testid="nav-mobile-menu-button">
           <Menu className="h-5 w-5" />
@@ -43,8 +53,14 @@ export default function PublicNavbar() {
             ))}
           </nav>
           <div className="mt-6 flex flex-col gap-2">
-            <Button variant="outline" className="h-11 border-blue-600 text-blue-600" onClick={() => comingSoon("Login")} data-testid="mobile-nav-login-button">Login</Button>
-            <a href="#get-started" onClick={() => setOpen(false)} className="inline-flex h-11 items-center justify-center rounded-lg bg-blue-600 text-sm font-semibold text-white" data-testid="mobile-nav-get-started-button">Get Started</a>
+            {me ? (
+              <Link to={homeFor(me)} className="inline-flex h-11 items-center justify-center rounded-lg bg-blue-600 text-sm font-semibold text-white" data-testid="mobile-nav-dashboard-button">Go to Dashboard</Link>
+            ) : (
+              <>
+                <Link to="/login" className="inline-flex h-11 items-center justify-center rounded-lg border border-blue-600 text-sm font-semibold text-blue-600" data-testid="mobile-nav-login-button">Login</Link>
+                <Link to="/register" className="inline-flex h-11 items-center justify-center rounded-lg bg-blue-600 text-sm font-semibold text-white" data-testid="mobile-nav-get-started-button">Get Started</Link>
+              </>
+            )}
           </div>
         </SheetContent>
       </Sheet>
