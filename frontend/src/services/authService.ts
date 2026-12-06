@@ -14,4 +14,11 @@ export const authService = {
 
 export const workerService = {
   completeProfile: (body: WorkerProfileInput) => apiPost<ApiSuccess<WorkerProfile>>("/workers/me/profile", body).then(unwrap),
+  search: (params: { serviceCategory?: string; area?: string }) => {
+    const qs = new URLSearchParams();
+    if (params.serviceCategory) qs.set("serviceCategory", params.serviceCategory);
+    if (params.area) qs.set("area", params.area);
+    const q = qs.toString();
+    return apiGet<ApiSuccess<WorkerProfile[]>>(`/workers/search${q ? `?${q}` : ""}`).then(unwrap);
+  },
 };

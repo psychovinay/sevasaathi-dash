@@ -1,0 +1,98 @@
+{
+  "iteration": 1,
+  "mode": "generate",
+  "summary": "8 criteria from acceptance_matrix exercised (criterion #6 basic_phone call-link validly skipped — no basic_phone worker is seeded, confirmed via API probe of all 6 service categories). Backend: 8/8 pytest tests passed across 3 files. Browser: 6/6 checks passed (one re-run explicitly against the public preview URL).",
+  "passed": 11,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    "Criterion 'Non-bookable/basic_phone workers show a call link' (acceptance_matrix #6) has no seeded basic_phone worker to exercise end-to-end; code path (tel: link, worker-result-*-call testid) was read and looks correct in FindWorkers.tsx but was not run live. Recommend seeding one basic_phone worker to close this gap in a future iteration."
+  ],
+  "retest_needed": true,
+  "checks": [
+    {
+      "criterion": "Customer can discover workers by service + area",
+      "name": "test_tscheck_worker_discovery.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/workers/search?serviceCategory=plumbing&area=Kalyan East -> 200, worker1 (phone +919876543210, verified+active, smartphone) present; unrelated category/area combo -> 200 empty list"
+    },
+    {
+      "criterion": "Customer can discover workers by service + area",
+      "name": "customer-search-workers",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as customer1@test.com, selected Plumbing + Kalyan East, clicked Search Workers, navigated to /customer/find-workers?category=plumbing&area=Kalyan%20East, find-workers-results visible with a Book Now button for worker1. Also re-run against public preview URL as customer-search-workers-preview (ran-inline, passed)."
+    },
+    {
+      "criterion": "Customer can book a smartphone worker",
+      "name": "test_tscheck_booking_create_cancel.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/bookings {workerId, serviceCategory, area, notes, offeredPrice} -> 200/201 status=pending; booking appears in GET /api/bookings/me; booking to nonexistent worker id -> 400/404 rejected; POST /api/bookings with no session -> 401"
+    },
+    {
+      "criterion": "Customer can book a smartphone worker",
+      "name": "customer-book-and-cancel",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Opened book-worker-dialog on worker1's card, filled notes='TEST_ tscheck booking note' and price=350, clicked Send Request, dialog closed, booking appeared on /customer/bookings with matching note"
+    },
+    {
+      "criterion": "Customer can cancel a pending or accepted booking",
+      "name": "customer-book-and-cancel",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same check: clicked Cancel on the just-created pending booking card; cancel button disappeared after click (status -> cancelled)"
+    },
+    {
+      "criterion": "Worker sees booking requests and can accept/decline",
+      "name": "test_tscheck_worker_accept_decline_complete.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Booking visible via GET /api/bookings/worker for worker1; PATCH /api/bookings/:id/status {status:accepted} -> 200 status=accepted; separate booking PATCH {status:rejected} -> 200 status=rejected; role check: worker GET /bookings/me -> 403, customer GET /bookings/worker -> 403"
+    },
+    {
+      "criterion": "Worker sees booking requests and can accept/decline",
+      "name": "worker-accept-and-complete-booking",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Customer created a fresh booking with unique marker note; worker1 logged in, saw it on /worker/bookings with Accept/Decline buttons, clicked Accept -> Mark Complete button appeared"
+    },
+    {
+      "criterion": "Worker sees booking requests and can accept/decline",
+      "name": "worker-decline-booking",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Customer created a fresh booking; worker1 clicked Decline; card badge changed to 'Declined' (screenshot confirmed)"
+    },
+    {
+      "criterion": "Worker can mark an accepted booking complete",
+      "name": "worker-accept-and-complete-booking",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same check: after Accept, clicked Mark Complete; complete/accept buttons both disappeared from the card afterward"
+    },
+    {
+      "criterion": "Non-bookable/basic_phone workers show a call link instead of Book Now",
+      "name": "n/a (skipped per briefing — no seeded basic_phone worker)",
+      "lane": "backend",
+      "status": "blocked",
+      "evidence": "Probed GET /api/workers/search for all 6 seeded service categories (maid-services, cleaning, plumbing, electrical, carpentry, painting) with empty area filter: only 'plumbing' returns results and that worker is channel=smartphone. No basic_phone worker exists in current data, matching briefing note that this check can be skipped."
+    },
+    {
+      "criterion": "Booking creation is rejected for unauthenticated or wrong-role users",
+      "name": "test_tscheck_booking_create_cancel.py / test_tscheck_worker_accept_decline_complete.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "POST /api/bookings with no cookie -> 401 'Not signed in'; GET /api/bookings/me as worker -> 403; GET /api/bookings/worker as customer -> 403"
+    },
+    {
+      "criterion": "Worker dashboard stats reflect real booking counts",
+      "name": "worker-dashboard-stats-match-bookings",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Read worker-stat-new-requests/active-bookings/completed-jobs text on /worker and cross-checked against live GET /api/bookings/worker counts (pending/accepted/completed) via page.request inside the same check — all three matched exactly"
+    }
+  ]
+}

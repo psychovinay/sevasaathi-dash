@@ -148,3 +148,54 @@ export interface Paginated<T> {
   page: number;
   limit: number;
 }
+
+// backend/src/models/Booking.js
+export type BookingStatus = "pending" | "accepted" | "rejected" | "completed" | "cancelled";
+
+export interface BookingWorkerSummary {
+  id: string;
+  fullName: string;
+  phone: string;
+  serviceCategory: string;
+  channel: WorkerChannel;
+  location: { area: string; city: string; pincode: string };
+}
+
+export interface BookingCustomerSummary {
+  id: string;
+  name: string;
+  phone: string;
+  location: { area: string };
+}
+
+export interface Booking {
+  id: string;
+  serviceCategory: string;
+  area: string;
+  notes: string;
+  offeredPrice: number | null;
+  scheduledDate: string | null;
+  status: BookingStatus;
+  respondedAt: string | null;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  // Present on /bookings/me (customer-facing list) or /bookings/worker (worker-facing list).
+  worker?: BookingWorkerSummary;
+  customer?: BookingCustomerSummary;
+}
+
+export interface CreateBookingInput {
+  workerId: string;
+  serviceCategory: string;
+  area: string;
+  notes?: string;
+  offeredPrice?: number;
+  scheduledDate?: string;
+}
+
+export interface BookingWorkerStatusInput {
+  status: "accepted" | "rejected" | "completed";
+}
+

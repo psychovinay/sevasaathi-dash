@@ -3,7 +3,9 @@
 Inclusive hyperlocal service & employment marketplace.
 - Phase 1 (done): landing + dashboard layouts, Express foundation.
 - Module 2 (done): authentication, role-based authorization, admin dashboard, worker & customer management.
-- Not built yet: worker discovery, booking, price negotiation, notifications, Exotel IVR calls.
+- Module 3 (done): worker discovery + booking (see "Booking" below).
+- Not built yet: price negotiation (counter-offers beyond the initial offered price), notifications, Exotel IVR calls,
+  earnings/payments.
 
 ## Stack (user-mandated)
 - Frontend: React 19 + Vite + TypeScript + Tailwind v4 + shadcn/ui (`/app/frontend`, port 3000, `/api` proxied to 8001)
@@ -39,8 +41,29 @@ Inclusive hyperlocal service & employment marketplace.
 GET /api/admin/overview · GET/POST /api/admin/workers · GET /api/admin/workers/:id ·
 PATCH /api/admin/workers/:id/status · GET /api/admin/customers · PATCH /api/admin/customers/:id/status
 
+## Booking
+- Discovery: GET /api/workers/search?serviceCategory=&area= — public, no sign-in required. Returns only
+  verificationStatus=verified + activationStatus=active WorkerProfile docs. `channel=smartphone` workers are
+  bookable in-app; `channel=basic_phone` workers show a phone number to call directly (not bookable, no IVR yet).
+- Booking {customer(User), worker(WorkerProfile), serviceCategory, area, notes, offeredPrice, scheduledDate,
+  status: pending|accepted|rejected|completed|cancelled, respondedAt, completedAt, cancelledAt}.
+- POST /api/bookings (customer only) — books a `smartphone` worker; 400 if worker not verified+active or is
+  `basic_phone`.
+- GET /api/bookings/me (customer) — own bookings, `worker` field populated to a small summary (fullName, phone,
+  serviceCategory, channel, location).
+- GET /api/bookings/worker (worker) — bookings addressed to the signed-in worker's profile, `customer` field
+  populated to a small summary (name, phone, location).
+- PATCH /api/bookings/:id/status (worker) — body `{status: accepted|rejected|completed}`; accept/reject only from
+  `pending`, complete only from `accepted`.
+- PATCH /api/bookings/:id/cancel (customer) — only from `pending` or `accepted`.
+
 ## Frontend routes
 / · /login · /register(?role=worker) · /admin/login · /auth/callback (Google return)
-/customer (customer) · /worker, /worker/onboarding (worker) · /admin, /admin/workers, /admin/workers/new,
-/admin/customers (admin). ProtectedRoute redirects wrong roles to their own home.
-- Customer/worker dashboards still show sample stats/job requests (marked "Sample data") until booking modules.
+/customer, /customer/find-workers (search + book), /customer/bookings (full list + cancel) (customer)
+/worker, /worker/bookings (full list + accept/reject/complete), /worker/onboarding (worker)
+/admin, /admin/workers, /admin/workers/new, /admin/customers (admin). ProtectedRoute redirects wrong roles to
+their own home.
+- Customer dashboard's search card picks a real service category (slug) + area, then navigates to
+  /customer/find-workers; "My Bookings" preview shows the 3 most recent real bookings.
+- Worker dashboard's "New Job Requests" shows up to 3 real pending bookings with real stats (pending/accepted/
+  completed counts) — no sample data remains on either dashboard.

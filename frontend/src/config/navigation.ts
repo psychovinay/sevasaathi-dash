@@ -20,16 +20,16 @@ export interface NavItem {
 export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
   customer: [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/customer" },
-    { key: "find-workers", label: "Find Workers", icon: Search },
-    { key: "my-bookings", label: "My Bookings", icon: CalendarCheck },
+    { key: "find-workers", label: "Find Workers", icon: Search, path: "/customer/find-workers" },
+    { key: "my-bookings", label: "My Bookings", icon: CalendarCheck, path: "/customer/bookings" },
     { key: "messages", label: "Messages", icon: MessageSquare },
     { key: "notifications", label: "Notifications", icon: Bell, dot: true },
     { key: "profile", label: "Profile", icon: User },
   ],
   worker: [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/worker" },
-    { key: "job-requests", label: "Job Requests", icon: Inbox, badge: "3" },
-    { key: "my-bookings", label: "My Bookings", icon: CalendarCheck },
+    { key: "job-requests", label: "Job Requests", icon: Inbox, path: "/worker/bookings" },
+    { key: "my-bookings", label: "My Bookings", icon: CalendarCheck, path: "/worker/bookings" },
     { key: "earnings", label: "Earnings", icon: Wallet },
     { key: "profile", label: "Profile", icon: User },
     { key: "availability", label: "Availability", icon: Clock },

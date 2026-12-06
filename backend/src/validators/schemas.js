@@ -77,6 +77,17 @@ export const workerStatusSchema = z
 
 export const customerStatusSchema = z.object({ isActive: z.boolean() });
 
+export const createBookingSchema = z.object({
+  workerId: z.string().trim().min(1, "Choose a worker"),
+  serviceCategory: z.string().trim().toLowerCase().min(1, "Choose a service category"),
+  area: z.string().trim().min(2, "Enter the service area"),
+  notes: z.string().trim().max(500).optional().default(""),
+  offeredPrice: z.coerce.number().min(0).max(1_000_000).optional(),
+  scheduledDate: z.string().trim().min(1).optional(),
+});
+
+export const bookingWorkerStatusSchema = z.object({ status: z.enum(["accepted", "rejected", "completed"]) });
+
 export const listQuerySchema = z.object({
   search: z.string().trim().max(80).optional().default(""),
   page: z.coerce.number().int().min(1).optional().default(1),

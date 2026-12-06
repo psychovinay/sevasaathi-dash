@@ -3,6 +3,18 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory, assertPhoneFree } from "./auth.controller.js";
 
+// GET /api/workers/search?serviceCategory=&area= — public worker discovery for customers.
+// Only verified + active workers are discoverable; basic-phone results carry a phone number
+// to call directly, smartphone results are bookable through POST /api/bookings.
+export const searchWorkers = asyncHandler(async (req, res) => {
+  const filter = { verificationStatus: "verified", activationStatus: "active" };
+  const { serviceCategory, area } = req.query;
+  if (serviceCategory) filter.serviceCategory = String(serviceCategory).trim().toLowerCase();
+  if (area) filter["location.area"] = new RegExp(String(area).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  const workers = await WorkerProfile.find(filter).sort({ channel: 1, experienceYears: -1 }).limit(50);
+  res.json({ success: true, data: workers });
+});
+
 // GET /api/workers/me/profile — the signed-in smartphone worker's own profile.
 export const getMyProfile = asyncHandler(async (req, res) => {
   const profile = await WorkerProfile.findOne({ user: req.user._id });

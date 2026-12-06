@@ -1,21 +1,19 @@
 import { useState } from "react";
-import { Inbox, CalendarCheck, Wallet, Home, MapPin, Clock, PhoneCall, Smartphone } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Inbox, CalendarCheck, CheckCircle2, Home, MapPin, Clock, IndianRupee } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import StatCard from "@/components/common/StatCard";
 import SectionHeader from "@/components/common/SectionHeader";
-import SampleDataBadge from "@/components/common/SampleDataBadge";
 import ToggleSwitch from "@/components/common/ToggleSwitch";
 import { Button } from "@/components/ui/button";
 import { comingSoon } from "@/lib/comingSoon";
-import { PLACEHOLDER_JOB_REQUESTS, PLACEHOLDER_WORKER_STATS, type PlaceholderJobRequest } from "@/data/placeholders";
 import { useMe } from "@/hooks/useAuth";
+import { useWorkerBookings, useRespondBooking } from "@/hooks/useBookings";
 import { ActivationBadge, VerificationBadge } from "@/components/common/StatusBadge";
 import { DAY_LABELS, SHIFT_LABELS, formatPhone, useCategoryName } from "@/lib/labels";
-import type { WorkerProfile } from "@/types/api";
+import type { Booking, WorkerProfile } from "@/types/api";
 import { ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
-
-const STAT_ICONS = { requests: Inbox, bookings: CalendarCheck, earnings: Wallet } as const;
 
 function OnlineToggle() {
   const [online, setOnline] = useState(true);
@@ -36,30 +34,30 @@ function OnlineToggle() {
   );
 }
 
-function JobRequestCard({ job }: { job: PlaceholderJobRequest }) {
+function JobRequestCard({ job }: { job: Booking }) {
+  const categoryName = useCategoryName();
+  const respond = useRespondBooking();
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-start" data-testid={`job-request-${job.id}`}>
       <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Home className="h-6 w-6" /></span>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-bold text-slate-900">{job.title}</h3>
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-            {job.channel === "IVR" ? <PhoneCall className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />} via {job.channel}
-          </span>
-        </div>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600"><MapPin className="h-4 w-4 text-slate-400" /> {job.location} ({job.distanceKm} km)</p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Clock className="h-4 w-4 text-slate-400" /> {job.when}</p>
+        <h3 className="font-bold text-slate-900">{categoryName(job.serviceCategory)}</h3>
+        <p className="mt-0.5 text-sm font-medium text-slate-700">{job.customer?.name ?? "Customer"}{job.customer?.phone ? ` · ${formatPhone(job.customer.phone)}` : ""}</p>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600"><MapPin className="h-4 w-4 text-slate-400" /> {job.area}</p>
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Clock className="h-4 w-4 text-slate-400" /> {job.scheduledDate ? `For ${new Date(job.scheduledDate).toLocaleDateString("en-IN")}` : "No preferred date"}</p>
       </div>
       <div className="flex flex-col gap-3 sm:items-end">
-        <div className="sm:text-right">
-          <p className="text-2xl font-bold text-slate-900">{job.offeredPrice}</p>
-          <p className="text-xs text-slate-500">(Offered)</p>
-        </div>
+        {job.offeredPrice != null && (
+          <div className="sm:text-right">
+            <p className="flex items-center gap-1 text-2xl font-bold text-slate-900"><IndianRupee className="h-5 w-5" />{job.offeredPrice}</p>
+            <p className="text-xs text-slate-500">(Offered)</p>
+          </div>
+        )}
         <div className="flex gap-2">
-          <Button variant="outline" className="h-10 flex-1 border-blue-600 px-5 text-blue-600 hover:bg-blue-50 hover:text-blue-700 sm:flex-none" onClick={() => comingSoon("Price negotiation")} data-testid={`job-request-${job.id}-negotiate`}>
-            Negotiate
+          <Button variant="outline" className="h-10 flex-1 border-red-200 px-5 text-red-600 hover:bg-red-50 hover:text-red-700 sm:flex-none" onClick={() => respond.mutate({ id: job.id, status: "rejected" })} disabled={respond.isPending} data-testid={`job-request-${job.id}-reject`}>
+            Decline
           </Button>
-          <Button className="h-10 flex-1 px-6 sm:flex-none" onClick={() => comingSoon("Accepting jobs")} data-testid={`job-request-${job.id}-accept`}>
+          <Button className="h-10 flex-1 px-6 sm:flex-none" onClick={() => respond.mutate({ id: job.id, status: "accepted" })} disabled={respond.isPending} data-testid={`job-request-${job.id}-accept`}>
             Accept
           </Button>
         </div>
@@ -103,7 +101,13 @@ function ProfileStatusCard({ profile }: { profile: WorkerProfile }) {
 
 export default function WorkerDashboard() {
   const { data: me } = useMe();
+  const navigate = useNavigate();
+  const { data: bookings } = useWorkerBookings();
   const firstName = me?.user.name.split(" ")[0] ?? "";
+  const pending = bookings?.filter((b) => b.status === "pending") ?? [];
+  const accepted = bookings?.filter((b) => b.status === "accepted") ?? [];
+  const completed = bookings?.filter((b) => b.status === "completed") ?? [];
+
   return (
     <DashboardLayout
       role="worker"
@@ -124,25 +128,32 @@ export default function WorkerDashboard() {
 
         {me?.workerProfile && <ProfileStatusCard profile={me.workerProfile} />}
 
-        <SectionHeader title="Your activity" className="-mb-4"><SampleDataBadge label="Sample data — bookings arrive in a later phase" /></SectionHeader>
+        <SectionHeader title="Your activity" className="-mb-4" />
         <section className="grid gap-4 sm:grid-cols-3" data-testid="worker-stats">
-          {PLACEHOLDER_WORKER_STATS.map((s) => (
-            <StatCard key={s.key} label={s.label} value={s.value} icon={STAT_ICONS[s.icon]} tone={s.tone} testId={`worker-stat-${s.key}`} />
-          ))}
+          <StatCard label="New Requests" value={String(pending.length)} icon={Inbox} tone="blue" testId="worker-stat-new-requests" />
+          <StatCard label="Active Bookings" value={String(accepted.length)} icon={CalendarCheck} tone="indigo" testId="worker-stat-active-bookings" />
+          <StatCard label="Completed Jobs" value={String(completed.length)} icon={CheckCircle2} tone="green" testId="worker-stat-completed-jobs" />
         </section>
 
         <section data-testid="worker-job-requests">
           <SectionHeader
             title="New Job Requests"
-            action={<button type="button" onClick={() => comingSoon("All job requests")} className="text-sm font-semibold text-blue-600 hover:text-blue-700" data-testid="job-requests-view-all">View All</button>}
-          >
-            <SampleDataBadge />
-          </SectionHeader>
-          <div className="space-y-3">
-            {PLACEHOLDER_JOB_REQUESTS.map((j) => <JobRequestCard key={j.id} job={j} />)}
-          </div>
+            action={<button type="button" onClick={() => navigate("/worker/bookings")} className="text-sm font-semibold text-blue-600 hover:text-blue-700" data-testid="job-requests-view-all">View All</button>}
+          />
+          {pending.length === 0 ? (
+            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center" data-testid="worker-job-requests-empty">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Inbox className="h-6 w-6" /></span>
+              <p className="mt-3 font-semibold text-slate-800">No new job requests</p>
+              <p className="mt-1 max-w-sm text-sm text-slate-500">Customers who book you will show up here.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {pending.slice(0, 3).map((j) => <JobRequestCard key={j.id} job={j} />)}
+            </div>
+          )}
         </section>
       </div>
     </DashboardLayout>
   );
 }
+

@@ -1,0 +1,12 @@
+import { apiGet, apiPatch, apiPost } from "@/lib/api";
+import type { ApiSuccess, Booking, BookingWorkerStatusInput, CreateBookingInput } from "@/types/api";
+
+const unwrap = <T>(r: ApiSuccess<T>) => r.data;
+
+export const bookingService = {
+  create: (body: CreateBookingInput) => apiPost<ApiSuccess<Booking>>("/bookings", body).then(unwrap),
+  listMine: () => apiGet<ApiSuccess<Booking[]>>("/bookings/me").then(unwrap),
+  listForWorker: () => apiGet<ApiSuccess<Booking[]>>("/bookings/worker").then(unwrap),
+  updateStatus: (id: string, body: BookingWorkerStatusInput) => apiPatch<ApiSuccess<Booking>>(`/bookings/${id}/status`, body).then(unwrap),
+  cancel: (id: string) => apiPatch<ApiSuccess<Booking>>(`/bookings/${id}/cancel`).then(unwrap),
+};
