@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import FormField from "@/components/common/FormField";
@@ -18,6 +18,7 @@ interface LoginFormProps {
 // Email + password form shared by the user and admin login pages.
 export default function LoginForm({ submit, testIdPrefix: p, submitLabel = "Log in" }: LoginFormProps) {
   const [form, setForm] = useState<LoginInput>({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const startSession = useStartSession();
   const mutation = useMutation({
@@ -45,7 +46,27 @@ export default function LoginForm({ submit, testIdPrefix: p, submitLabel = "Log 
         <Input id={`${p}-email`} type="email" autoComplete="email" className="h-11" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} data-testid={`${p}-email-input`} />
       </FormField>
       <FormField label="Password" htmlFor={`${p}-password`} error={errors.password}>
-        <Input id={`${p}-password`} type="password" autoComplete="current-password" className="h-11" placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} data-testid={`${p}-password-input`} />
+        <div className="relative">
+          <Input
+            id={`${p}-password`}
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            className="h-11 pr-11"
+            placeholder="••••••••"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            data-testid={`${p}-password-input`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            data-testid={`${p}-password-toggle`}
+            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
       </FormField>
       <Button type="submit" className="h-11 w-full text-[15px] font-semibold" disabled={mutation.isPending} data-testid={`${p}-submit-button`}>
         {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {submitLabel}

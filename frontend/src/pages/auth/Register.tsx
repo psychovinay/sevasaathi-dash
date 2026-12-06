@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, Briefcase, Loader2, Wrench, Users } from "lucide-react";
+import { AlertCircle, Briefcase, Eye, EyeOff, Loader2, Wrench, Users } from "lucide-react";
 import AuthShell from "@/components/auth/AuthShell";
 import { AuthDivider, AuthLink } from "@/components/auth/LoginForm";
 import GoogleButton from "@/components/auth/GoogleButton";
@@ -21,6 +21,7 @@ export default function Register() {
   const [params] = useSearchParams();
   const [kind, setKind] = useState<Kind>(params.get("role") === "worker" ? "worker" : "customer");
   const [account, setAccount] = useState({ name: "", email: "", password: "", phone: "", area: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [profile, setProfile] = useState<WorkerProfileInput>(EMPTY_WORKER_PROFILE);
   const [skillsText, setSkillsText] = useState("");
   const navigate = useNavigate();
@@ -101,7 +102,26 @@ export default function Register() {
             <Input className="h-11" type="email" autoComplete="email" placeholder="you@example.com" value={account.email} onChange={(e) => setAccount({ ...account, email: e.target.value })} data-testid="register-email-input" />
           </FormField>
           <FormField label="Password" required error={errors.password} hint="At least 8 characters">
-            <Input className="h-11" type="password" autoComplete="new-password" placeholder="••••••••" value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} data-testid="register-password-input" />
+            <div className="relative">
+              <Input
+                className="h-11 pr-11"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={account.password}
+                onChange={(e) => setAccount({ ...account, password: e.target.value })}
+                data-testid="register-password-input"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                data-testid="register-password-toggle"
+                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-slate-400 hover:text-slate-600 focus:outline-none"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </FormField>
           {kind === "customer" && (
             <>
