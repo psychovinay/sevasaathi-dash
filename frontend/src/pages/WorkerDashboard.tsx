@@ -117,11 +117,13 @@ export default function WorkerDashboard() {
 
         {me?.workerProfile && <ProfileStatusCard profile={me.workerProfile} />}
 
-        <SectionHeader title="Your activity" className="-mb-4" />
-        <section className="grid gap-4 sm:grid-cols-3" data-testid="worker-stats">
-          <StatCard label="New Requests" value={String(needsResponse.length)} icon={Inbox} tone="blue" testId="worker-stat-new-requests" />
-          <StatCard label="Active Bookings" value={String(accepted.length)} icon={CalendarCheck} tone="indigo" testId="worker-stat-active-bookings" />
-          <StatCard label="Completed Jobs" value={String(completed.length)} icon={CheckCircle2} tone="green" testId="worker-stat-completed-jobs" />
+        <section className="space-y-3">
+          <SectionHeader title="Your activity" />
+          <div className="grid gap-4 sm:grid-cols-3" data-testid="worker-stats">
+            <StatCard label="New Requests" value={String(needsResponse.length)} icon={Inbox} tone="blue" testId="worker-stat-new-requests" />
+            <StatCard label="Active Bookings" value={String(accepted.length)} icon={CalendarCheck} tone="indigo" testId="worker-stat-active-bookings" />
+            <StatCard label="Completed Jobs" value={String(completed.length)} icon={CheckCircle2} tone="green" testId="worker-stat-completed-jobs" />
+          </div>
         </section>
 
         <section data-testid="worker-job-requests">

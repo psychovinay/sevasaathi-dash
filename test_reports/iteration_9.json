@@ -1,0 +1,19 @@
+{
+  "iteration": 9,
+  "mode": "generate",
+  "summary": "Exercised the single-criterion acceptance_matrix for this session: worker dashboard 'Your activity' section heading layout. Verified via browser check + visual screenshot inspection that the heading renders with clean vertical separation above the stat cards (93 New Requests / 42 Active Bookings / 45 Completed Jobs) with no text collision or overlap. No backend test needed - purely a visual/layout criterion with no API-bearing behavior.",
+  "passed": 1,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Worker dashboard 'Your activity' section heading does not overlap or merge with stat cards",
+      "name": "worker-dashboard-activity-heading-no-overlap",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in at /login with santosh.patil.plumber@gmail.com / WorkerPass123 -> redirected to /worker, worker-dashboard testid visible. 'Your activity' heading bounding box verified to have no vertical/horizontal collision with the three stat cards below it (93 New Requests, 42 Active Bookings, 45 Completed Jobs). Screenshot confirms heading sits with clear whitespace margin above the card row (heading baseline ~y=523, cards start ~y=540)."
+    }
+  ]
+}
