@@ -7,7 +7,34 @@ Inclusive hyperlocal service & employment marketplace.
 - Module 4 (done): per-booking chat, admin IVR call log page, admin bookings page, admin reports page.
 - Module 5 (done): in-app notifications (bell + full feed, customer & worker), self-service profile editing
   (customer: name/phone/area + password; worker: profile fields + password), see below.
-- Not built yet: push/email notifications, earnings/payments, worker availability toggle page.
+- Module 6 (done): profile photo upload (Emergent Object Storage), email alerts on every notification
+  (Emergent Managed Resend), worker earnings page (computed from completed bookings, no real payouts),
+  worker online/offline toggle + availability page, service-tile browsing fixed (was a "Phase 2" stub).
+- Not built yet: real payments/payouts, push notifications (mobile), admin-side email.
+
+## Module 6 detail
+- Profile photo: POST /api/auth/me/avatar (multipart `avatar`, 3MB max, jpeg/png/webp) uploads to
+  Emergent Managed Object Storage (services/storage.service.js, keyed by EMERGENT_LLM_KEY) at
+  `sevasaathi/avatars/{userId}/{uuid}.ext`; User.avatarPath stores the path, User.picture is set to
+  `/api/users/:id/avatar?v=timestamp` (cache-busted) which is a PUBLIC route (GET /api/users/:id/avatar)
+  that streams the bytes back — any role can view another user's photo (worker photo shown to customers).
+  Degrades to 503 "not available" if EMERGENT_LLM_KEY is missing — never fakes a successful upload.
+- Email alerts: services/email.service.js sends via Emergent Managed Resend (EMERGENT_EMAIL_KEY,
+  EMAIL_FROM_NAME=SevaSaathi in backend/.env). notify() in notification.service.js creates the in-app
+  Notification first, then best-effort emails the user — a missing/failed key only skips the email
+  (logged once), the in-app notification and the rest of the request are never affected.
+  EMERGENT_EMAIL_KEY was requested via the secrets flow; not yet present in this environment, so email
+  sends currently no-op with a log line until it's provisioned.
+- Worker earnings: GET /api/workers/me/earnings sums `offeredPrice` across the worker's own `completed`
+  bookings (total, this-month, 10 most recent) — a demo figure, not a real payout (no payment processor
+  is wired up). Page at /worker/earnings.
+- Availability: WorkerProfile.isOnline (default true). PATCH /api/workers/me/availability {isOnline}
+  is the quick toggle (dashboard header + /worker/availability page); the weekly days/shift schedule on
+  the same page reuses PATCH /api/workers/me/profile. isOnline does NOT gate search/booking eligibility
+  (that's still verificationStatus+activationStatus) — it's shown to customers as an "Online now" badge.
+- Browsing fix: clicking a service tile (ServiceGrid) now navigates to
+  /customer/find-workers?category=...&area=... instead of a "coming in Phase 2" toast; "View All" under
+  Popular Services goes to /customer/find-workers with no category filter (browses every category).
 
 ## Notifications (Module 5)
 - `Notification` {user, type (booking_created|booking_accepted|booking_rejected|booking_countered|

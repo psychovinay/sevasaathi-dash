@@ -83,6 +83,7 @@ export interface WorkerProfile {
   location: { area: string; city: string; pincode: string };
   preferredLanguage: Language;
   availability: { days: WeekDay[]; shift: Shift };
+  isOnline: boolean;
   ivrEnabled: boolean;
   verificationStatus: VerificationStatus;
   activationStatus: ActivationStatus;
@@ -324,6 +325,32 @@ export interface UpdateWorkerProfileInput {
   location?: { area: string; city: string; pincode: string };
   preferredLanguage?: Language;
   availability?: { days: WeekDay[]; shift: Shift };
+}
+
+// PATCH /api/workers/me/availability
+export interface UpdateAvailabilityInput {
+  isOnline: boolean;
+}
+
+// GET /api/workers/me/earnings
+export interface RecentPayout {
+  bookingId: string;
+  serviceCategory: string;
+  customerName: string;
+  amount: number;
+  completedAt: string | null;
+}
+
+export interface EarningsSummary {
+  totalEarnings: number;
+  completedJobsCount: number;
+  thisMonthEarnings: number;
+  recentPayouts: RecentPayout[];
+}
+
+// POST /api/auth/me/avatar
+export interface AvatarUploadResult {
+  picture: string;
 }
 
 // GET /api/admin/reports

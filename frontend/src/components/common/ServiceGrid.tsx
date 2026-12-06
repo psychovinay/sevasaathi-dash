@@ -1,7 +1,8 @@
+import { useNavigate } from "react-router-dom";
 import type { ServiceCategory } from "@/types/api";
 import { useServiceCategories } from "@/hooks/useApi";
+import { useMe } from "@/hooks/useAuth";
 import ServiceTile, { ServiceTileSkeleton } from "@/components/common/ServiceTile";
-import { comingSoon } from "@/lib/comingSoon";
 import { cn } from "@/lib/utils";
 import { DatabaseZap } from "lucide-react";
 
@@ -15,6 +16,8 @@ interface ServiceGridProps {
 // Loading → skeletons; failure → a clear inline message, never a blank page.
 export default function ServiceGrid({ variant = "compact", className, limit }: ServiceGridProps) {
   const { data, isPending, isError } = useServiceCategories();
+  const { data: me } = useMe();
+  const navigate = useNavigate();
   const grid = cn(
     "grid gap-3 sm:gap-4",
     variant === "compact" ? "grid-cols-2 sm:grid-cols-3 xl:grid-cols-6" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
@@ -42,10 +45,16 @@ export default function ServiceGrid({ variant = "compact", className, limit }: S
   }
 
   const items: ServiceCategory[] = limit ? data.slice(0, limit) : data;
+  const area = me?.user.location.area ?? "";
   return (
     <div className={grid} data-testid="service-grid">
       {items.map((c) => (
-        <ServiceTile key={c.id} category={c} variant={variant} onClick={() => comingSoon(`Browsing ${c.name} workers`)} />
+        <ServiceTile
+          key={c.id}
+          category={c}
+          variant={variant}
+          onClick={() => navigate(`/customer/find-workers?category=${encodeURIComponent(c.slug)}${area ? `&area=${encodeURIComponent(area)}` : ""}`)}
+        />
       ))}
     </div>
   );

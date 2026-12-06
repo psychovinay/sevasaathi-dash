@@ -4,6 +4,7 @@ import { ArrowLeft, Loader2, MapPin } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import FormField from "@/components/common/FormField";
+import AvatarUploader from "@/components/common/AvatarUploader";
 import SimpleSelect from "@/components/common/SimpleSelect";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -159,6 +160,7 @@ export default function WorkerProfile() {
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-[26px]">My Profile</h1>
         </div>
+        <AvatarUploader testIdPrefix="worker-profile" />
         <WorkerDetailsCard />
         <PasswordCard />
       </div>

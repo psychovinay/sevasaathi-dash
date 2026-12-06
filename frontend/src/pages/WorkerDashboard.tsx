@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Inbox, CalendarCheck, CheckCircle2, Home, MapPin, Clock, IndianRupee } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -7,29 +6,23 @@ import StatCard from "@/components/common/StatCard";
 import SectionHeader from "@/components/common/SectionHeader";
 import ToggleSwitch from "@/components/common/ToggleSwitch";
 import { Button } from "@/components/ui/button";
-import { comingSoon } from "@/lib/comingSoon";
 import { useMe } from "@/hooks/useAuth";
 import { useWorkerBookings } from "@/hooks/useBookings";
+import { useUpdateAvailability } from "@/hooks/useWorkerExtras";
 import { ActivationBadge, VerificationBadge } from "@/components/common/StatusBadge";
 import { DAY_LABELS, SHIFT_LABELS, formatPhone, useCategoryName } from "@/lib/labels";
 import type { Booking, WorkerProfile } from "@/types/api";
 import { ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
 
 function OnlineToggle() {
-  const [online, setOnline] = useState(true);
+  const { data: me } = useMe();
+  const update = useUpdateAvailability();
+  const online = me?.workerProfile?.isOnline ?? true;
   return (
     <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1 pl-3 pr-1.5" data-testid="worker-online-status">
       <span className={online ? "h-2 w-2 rounded-full bg-emerald-500" : "h-2 w-2 rounded-full bg-slate-400"} />
       <span className="text-sm font-semibold text-slate-700" data-testid="worker-online-label">{online ? "Online" : "Offline"}</span>
-      <ToggleSwitch
-        checked={online}
-        onChange={(next) => {
-          setOnline(next);
-          comingSoon("Saving your availability");
-        }}
-        label="Toggle online status"
-        testId="worker-online-toggle"
-      />
+      <ToggleSwitch checked={online} onChange={(next) => update.mutate({ isOnline: next })} label="Toggle online status" testId="worker-online-toggle" />
     </div>
   );
 }

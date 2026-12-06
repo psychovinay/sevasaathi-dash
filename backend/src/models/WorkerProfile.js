@@ -30,6 +30,7 @@ const workerProfileSchema = new mongoose.Schema(
       shift: { type: String, enum: SHIFTS, default: "flexible" },
     },
     ivrEnabled: { type: Boolean, default: false },
+    isOnline: { type: Boolean, default: true },
     verificationStatus: { type: String, enum: VERIFICATION, default: "pending" },
     activationStatus: { type: String, enum: ACTIVATION, default: "inactive" },
     registeredBy: { type: String, enum: ["self", "admin"], required: true },

@@ -30,6 +30,11 @@ function WorkerResultCard({ worker, onBook }: { worker: WorkerProfile; onBook: (
               </>
             )}
           </span>
+          {worker.channel === "smartphone" && (
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${worker.isOnline ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`} data-testid={`worker-result-${worker.id}-online`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${worker.isOnline ? "bg-emerald-500" : "bg-slate-400"}`} /> {worker.isOnline ? "Online now" : "Offline"}
+            </span>
+          )}
         </div>
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600">
           <MapPin className="h-4 w-4 text-slate-400" /> {worker.location.area}
@@ -70,7 +75,7 @@ export default function FindWorkers() {
             <ArrowLeft className="h-4 w-4" /> Back to dashboard
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-[26px]">
-            {categoryName(category)} workers{area ? ` in ${area}` : ""}
+            {category ? `${categoryName(category)} workers` : "All workers"}{area ? ` in ${area}` : ""}
           </h1>
           <p className="mt-1 text-sm text-slate-600">Verified and active workers you can book or call directly.</p>
         </div>

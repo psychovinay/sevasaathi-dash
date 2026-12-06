@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, required: true },
     authProviders: { type: [String], enum: ["password", "google"], default: [] },
     picture: { type: String, default: "" },
+    avatarPath: { type: String, default: null }, // object-storage path; null until the user uploads one
     location: { area: { type: String, trim: true, default: "" } },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
@@ -26,6 +27,7 @@ const userSchema = new mongoose.Schema(
         ret.id = ret._id.toString();
         delete ret._id;
         delete ret.passwordHash;
+        delete ret.avatarPath;
         return ret;
       },
     },

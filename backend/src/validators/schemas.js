@@ -122,7 +122,8 @@ export const changePasswordSchema = z.object({
   newPassword: password,
 });
 
-// PATCH /api/workers/me/profile — editing an already-completed worker profile.
+// PATCH /api/workers/me/availability
+export const updateAvailabilitySchema = z.object({ isOnline: z.boolean() });
 // Phone/serviceCategory stay fixed after registration (identity + booking history depend on them).
 export const updateWorkerProfileSchema = z.object({
   fullName: name.optional(),

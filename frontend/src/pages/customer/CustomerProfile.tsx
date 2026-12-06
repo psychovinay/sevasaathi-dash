@@ -4,6 +4,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import FormField from "@/components/common/FormField";
+import AvatarUploader from "@/components/common/AvatarUploader";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/useAuth";
@@ -89,6 +90,7 @@ export default function CustomerProfile() {
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-[26px]">My Profile</h1>
         </div>
+        <AvatarUploader testIdPrefix="customer-profile" />
         <ProfileDetailsCard />
         <PasswordCard />
       </div>

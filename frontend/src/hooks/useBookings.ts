@@ -9,7 +9,6 @@ export const useWorkerSearch = (params: { serviceCategory?: string; area?: strin
   useQuery({
     queryKey: ["workers", "search", params],
     queryFn: () => workerService.search(params),
-    enabled: Boolean(params.serviceCategory),
   });
 
 export const useMyBookings = () => useQuery({ queryKey: ["bookings", "me"], queryFn: bookingService.listMine });

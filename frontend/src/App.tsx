@@ -16,6 +16,8 @@ import WorkerDashboard from "@/pages/WorkerDashboard";
 import WorkerBookings from "@/pages/worker/WorkerBookings";
 import WorkerNotifications from "@/pages/worker/WorkerNotifications";
 import WorkerProfile from "@/pages/worker/WorkerProfile";
+import WorkerEarnings from "@/pages/worker/WorkerEarnings";
+import WorkerAvailability from "@/pages/worker/WorkerAvailability";
 import AdminOverview from "@/pages/admin/AdminOverview";
 import AdminWorkers from "@/pages/admin/AdminWorkers";
 import AdminAddWorker from "@/pages/admin/AdminAddWorker";
@@ -54,6 +56,8 @@ export default function App() {
         <Route path="/worker/bookings" element={<ProtectedRoute roles={["worker"]}><WorkerBookings /></ProtectedRoute>} />
         <Route path="/worker/notifications" element={<ProtectedRoute roles={["worker"]}><WorkerNotifications /></ProtectedRoute>} />
         <Route path="/worker/profile" element={<ProtectedRoute roles={["worker"]}><WorkerProfile /></ProtectedRoute>} />
+        <Route path="/worker/earnings" element={<ProtectedRoute roles={["worker"]}><WorkerEarnings /></ProtectedRoute>} />
+        <Route path="/worker/availability" element={<ProtectedRoute roles={["worker"]}><WorkerAvailability /></ProtectedRoute>} />
         <Route path="/worker/onboarding" element={<ProtectedRoute roles={["worker"]} allowMissingWorkerProfile><WorkerOnboarding /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><AdminOverview /></ProtectedRoute>} />
         <Route path="/admin/workers" element={<ProtectedRoute roles={["admin"]}><AdminWorkers /></ProtectedRoute>} />

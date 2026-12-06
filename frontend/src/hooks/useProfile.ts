@@ -38,3 +38,17 @@ export function useUpdateWorkerProfile() {
     onError: (err) => toast.error(errorMessage(err)),
   });
 }
+
+// Shared by both profile pages — shows up instantly in the top-bar chip and everywhere else
+// `me.user.picture` is read, since the server returns a fresh cache-busted URL.
+export function useUploadAvatar() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => authService.uploadAvatar(file),
+    onSuccess: ({ picture }) => {
+      qc.setQueryData(ME_KEY, (prev: { user: { picture: string } } | undefined) => (prev ? { ...prev, user: { ...prev.user, picture } } : prev));
+      toast.success("Photo updated");
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
+}

@@ -1,4 +1,5 @@
 import WorkerProfile from "../models/WorkerProfile.js";
+import Booking from "../models/Booking.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory, assertPhoneFree } from "./auth.controller.js";
@@ -43,6 +44,45 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
     req.user.location = { area: location.area };
     await req.user.save();
   }
+  res.json({ success: true, data: profile });
+});
+
+// GET /api/workers/me/earnings — computed from this worker's own completed bookings (no real
+// payment processor is wired up yet; these are demo figures derived straight from booking data).
+export const getMyEarnings = asyncHandler(async (req, res) => {
+  const profile = await WorkerProfile.findOne({ user: req.user._id });
+  if (!profile) throw new AppError("Worker profile not completed yet", 404);
+
+  const completed = await Booking.find({ worker: profile._id, status: "completed" })
+    .sort({ completedAt: -1 })
+    .populate("customer", "name")
+    .lean();
+
+  const totalEarnings = completed.reduce((sum, b) => sum + (b.offeredPrice || 0), 0);
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const thisMonthEarnings = completed
+    .filter((b) => b.completedAt && new Date(b.completedAt) >= monthStart)
+    .reduce((sum, b) => sum + (b.offeredPrice || 0), 0);
+
+  const recentPayouts = completed.slice(0, 10).map((b) => ({
+    bookingId: b._id.toString(),
+    serviceCategory: b.serviceCategory,
+    customerName: b.customer?.name ?? "Customer",
+    amount: b.offeredPrice || 0,
+    completedAt: b.completedAt,
+  }));
+
+  res.json({ success: true, data: { totalEarnings, completedJobsCount: completed.length, thisMonthEarnings, recentPayouts } });
+});
+
+// PATCH /api/workers/me/availability — the quick online/offline toggle on the dashboard. The
+// weekly days/shift schedule itself is edited on PATCH /me/profile.
+export const updateMyAvailability = asyncHandler(async (req, res) => {
+  const profile = await WorkerProfile.findOne({ user: req.user._id });
+  if (!profile) throw new AppError("Worker profile not completed yet", 404);
+  profile.isOnline = req.body.isOnline;
+  await profile.save();
   res.json({ success: true, data: profile });
 });
 

@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useServiceCategories } from "@/hooks/useApi";
 import { useMyBookings } from "@/hooks/useBookings";
-import { comingSoon } from "@/lib/comingSoon";
 import { IMAGES } from "@/config/assets";
 import { PLACEHOLDER_LOCATIONS } from "@/data/placeholders";
 import { useMe } from "@/hooks/useAuth";
@@ -126,7 +125,7 @@ export default function CustomerDashboard() {
         <section data-testid="customer-popular-services">
           <SectionHeader
             title="Popular Services"
-            action={<button type="button" onClick={() => comingSoon("All services")} className="text-sm font-semibold text-blue-600 hover:text-blue-700" data-testid="popular-services-view-all">View All</button>}
+            action={<button type="button" onClick={() => navigate(`/customer/find-workers${me?.user.location.area ? `?area=${encodeURIComponent(me.user.location.area)}` : ""}`)} className="text-sm font-semibold text-blue-600 hover:text-blue-700" data-testid="popular-services-view-all">View All</button>}
           />
           <ServiceGrid variant="compact" />
         </section>
