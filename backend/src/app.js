@@ -1,0 +1,24 @@
+import express from "express";
+import cors from "cors";
+import morgan from "morgan";
+import env from "./config/env.js";
+import apiRoutes from "./routes/index.js";
+import { notFound, errorHandler } from "./middleware/errorHandler.js";
+
+const app = express();
+
+app.disable("x-powered-by");
+app.use(
+  cors({
+    origin: env.corsOrigins.includes("*") ? true : env.corsOrigins,
+    credentials: true,
+  }),
+);
+app.use(express.json({ limit: "1mb" }));
+app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
+
+app.use("/api", apiRoutes);
+app.use("/api", notFound);
+app.use(errorHandler);
+
+export default app;

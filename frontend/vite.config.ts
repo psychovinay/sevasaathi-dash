@@ -100,7 +100,7 @@ export default defineConfig(async () => {
       hmr: hotReloadDisabled ? false : { overlay: !emergentOverlay },
       watch: hotReloadDisabled ? null : { usePolling: true, interval: 300 },
       // The /api proxy convention: frontend code calls relative /api/*, never an
-      // absolute backend URL. Target is the FastAPI dev server (supervisor: backend).
+      // absolute backend URL. Target is the Express API (supervisor: backend).
       proxy: {
         "/api": {
           target: "http://localhost:8001",

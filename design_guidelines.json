@@ -1,0 +1,328 @@
+{
+  "theme": "light",
+  "archetype": "THE PERFORMANCE PRO / SWISS UTILITY HYBRID (Clean Hyperlocal Marketplace)",
+  "typography": {
+    "font_family_heading": "Plus Jakarta Sans, sans-serif",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "font_import": "@import \"@fontsource-variable/plus-jakarta-sans\";",
+    "scale_px": {
+      "display": 52,
+      "h1": 40,
+      "h2": 32,
+      "h3": 24,
+      "h4": 20,
+      "body": 16,
+      "caption": 14
+    },
+    "font_weights": {
+      "light": 300,
+      "normal": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "extrabold": 800
+    },
+    "typesetting": {
+      "hero_title": "tracking-tight leading-tight font-extrabold text-slate-900",
+      "section_title": "tracking-tight leading-snug font-bold text-slate-900",
+      "card_title": "tracking-tight font-semibold text-slate-900",
+      "label_overline": "uppercase tracking-[0.15em] text-xs font-semibold text-blue-600",
+      "body_text": "leading-relaxed text-slate-600 text-base",
+      "small_text": "text-sm text-slate-500 leading-normal"
+    }
+  },
+  "colors": {
+    "palette_name": "SevaSaathi Trust Blue & Pure White",
+    "accent": "#2563EB",
+    "on_accent": "#FFFFFF",
+    "accent_hover": "#1D4ED8",
+    "accent_subtle": "#EFF6FF",
+    "brand_navy": "#1E3A8A",
+    "brand_cyan": "#0EA5E9",
+    "success": "#16A34A",
+    "warning": "#D97706",
+    "destructive": "#DC2626",
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "border": "#E2E8F0",
+          "card_bg": "#FFFFFF",
+          "link": "#2563EB",
+          "error": "#DC2626",
+          "success": "#16A34A"
+        }
+      },
+      {
+        "name": "panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0",
+          "hover_bg": "#F1F5F9",
+          "active_bg": "#EFF6FF",
+          "accent_text": "#2563EB"
+        }
+      },
+      {
+        "name": "sidebar",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#1E293B",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "active_item_bg": "#EFF6FF",
+          "active_item_text": "#2563EB",
+          "active_item_border": "#2563EB",
+          "border": "#E2E8F0"
+        }
+      },
+      {
+        "name": "hero_badge",
+        "kind": "solid",
+        "bg": "#DBEAFE",
+        "on_bg": "#1E40AF",
+        "on_bg_muted": "#1D4ED8"
+      },
+      {
+        "name": "stat_card",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "icon_bg_blue": "#EFF6FF",
+          "icon_fg_blue": "#2563EB",
+          "icon_bg_green": "#DCFCE7",
+          "icon_fg_green": "#16A34A",
+          "icon_bg_purple": "#F3E8FF",
+          "icon_fg_purple": "#9333EA",
+          "icon_bg_amber": "#FEF3C7",
+          "icon_fg_amber": "#D97706"
+        }
+      },
+      {
+        "name": "footer",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "link": "#60A5FA",
+          "border": "#1E293B"
+        }
+      }
+    ]
+  },
+  "entry_surfaces": {
+    "/": "Public landing page with topbar, pill badge hero 'Find Local Help. Create More Opportunities.', 3 stat counters, service categories grid, how it works 3-step cards, and preview role switcher bar",
+    "/customer": "Customer dashboard view with sidebar, topbar with profile & role switcher, location & service search card, and 6 popular service category tiles",
+    "/worker": "Worker dashboard view with sidebar, topbar with online toggle & role switcher, 3 key stat cards (New Requests, Active Bookings, Total Earnings ₹3,200), and job request action card with Negotiate/Accept actions",
+    "/admin": "Admin dashboard view with sidebar, topbar with role switcher, and Add Worker form with Basic Phone (IVR) vs Smartphone tabs and side onboarding instructions"
+  },
+  "layout_and_navigation": {
+    "header": {
+      "brand_name": "SevaSaathi",
+      "tagline": "Inclusive Local Services Platform",
+      "public_links": [
+        { "label": "Home", "href": "#home" },
+        { "label": "Services", "href": "#services" },
+        { "label": "How It Works", "href": "#how-it-works" },
+        { "label": "About", "href": "#about" }
+      ],
+      "actions": [
+        { "label": "Login", "type": "secondary" },
+        { "label": "Get Started", "type": "primary" }
+      ]
+    },
+    "preview_role_switcher": {
+      "description": "A floating or top sticky utility bar in Phase 1 allowing instant switching between Public Landing, Customer Dashboard, Worker Dashboard, and Admin Dashboard without authentication.",
+      "roles": [
+        { "id": "landing", "label": "🌐 Public Landing", "path": "/" },
+        { "id": "customer", "label": "👤 Customer (Raj)", "path": "/customer" },
+        { "id": "worker", "label": "🛠️ Worker (Suresh)", "path": "/worker" },
+        { "id": "admin", "label": "⚡ Admin", "path": "/admin" }
+      ]
+    },
+    "dashboard_shell": {
+      "sidebar_width": "w-64",
+      "background": "bg-slate-50",
+      "sidebar_style": "bg-white border-r border-slate-200 shadow-sm",
+      "topbar_style": "bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between"
+    }
+  },
+  "dashboard_specifications": {
+    "customer": {
+      "sidebar_items": [
+        { "name": "Dashboard", "icon": "LayoutDashboard", "active": true },
+        { "name": "Find Workers", "icon": "Search", "active": false },
+        { "name": "My Bookings", "icon": "CalendarCheck", "active": false },
+        { "name": "Messages", "icon": "MessageSquare", "active": false },
+        { "name": "Notifications", "icon": "Bell", "active": false },
+        { "name": "Profile", "icon": "User", "active": false }
+      ],
+      "header_greeting": "Welcome back, Raj!",
+      "search_card": {
+        "title": "Need help with household chores or repairs?",
+        "subtitle": "Book verified local service professionals in your neighborhood within minutes.",
+        "fields": ["Service Type (e.g. Plumbing, Electrician, Cleaning)", "Location / Pincode", "Search Button"]
+      },
+      "popular_services": [
+        { "title": "Maid & Housekeeping", "icon": "Sparkles", "count": "1,200+ Available", "desc": "Daily cleaning, dusting, dishwashing and elder assistance" },
+        { "title": "Deep Cleaning", "icon": "SprayCan", "count": "850+ Available", "desc": "Kitchen, bathroom and sofa sanitized deep cleaning" },
+        { "title": "Plumbing Services", "icon": "Wrench", "count": "940+ Available", "desc": "Leakage repairs, tap fittings, pipe and drain unclogging" },
+        { "title": "Electrical Works", "icon": "Zap", "count": "1,100+ Available", "desc": "Switchboard, appliance installation, wiring and MCB fixes" },
+        { "title": "Carpentry & Furniture", "icon": "Hammer", "count": "620+ Available", "desc": "Furniture repair, door locks, modular fittings" },
+        { "title": "Painting & Whitewash", "icon": "Paintbrush", "count": "480+ Available", "desc": "Interior, exterior wall touch-ups and waterproof coating" }
+      ]
+    },
+    "worker": {
+      "sidebar_items": [
+        { "name": "Dashboard", "icon": "LayoutDashboard", "active": true },
+        { "name": "Job Requests", "icon": "Inbox", "active": false },
+        { "name": "My Bookings", "icon": "CalendarCheck", "active": false },
+        { "name": "Earnings", "icon": "IndianRupee", "active": false },
+        { "name": "Profile", "icon": "User", "active": false },
+        { "name": "Availability", "icon": "Clock", "active": false }
+      ],
+      "header_greeting": "Welcome, Suresh Kumar!",
+      "status_badge": "Electrician & Appliance Specialist • ID: #W-9042",
+      "online_toggle": {
+        "label": "Online Status",
+        "description": "Ready to receive instant IVR and app job notifications"
+      },
+      "stat_cards": [
+        { "label": "New Requests", "value": "4", "trend": "+2 from yesterday", "icon": "Inbox", "variant": "blue" },
+        { "label": "Active Bookings", "value": "2", "trend": "1 scheduled for 3:00 PM", "icon": "Clock", "variant": "green" },
+        { "label": "Total Earnings", "value": "₹3,200", "trend": "This week (6 jobs completed)", "icon": "IndianRupee", "variant": "purple" }
+      ],
+      "job_requests": [
+        {
+          "id": "JOB-1029",
+          "customer": "Ananya Sharma",
+          "service": "Ceiling Fan & Switchboard Repair",
+          "location": "Sector 42, HSR Layout, Bengaluru (1.2 km away)",
+          "time": "Today, 4:30 PM",
+          "estimated_pay": "₹450 - ₹600",
+          "ivr_verified": true,
+          "actions": ["Negotiate Pay", "Accept Job"]
+        },
+        {
+          "id": "JOB-1030",
+          "customer": "Rohan Gupta",
+          "service": "AC Power Plug Installation",
+          "location": "BTM 2nd Stage, Bengaluru (2.8 km away)",
+          "time": "Tomorrow, 11:00 AM",
+          "estimated_pay": "₹350 - ₹500",
+          "ivr_verified": true,
+          "actions": ["Negotiate Pay", "Accept Job"]
+        }
+      ]
+    },
+    "admin": {
+      "sidebar_items": [
+        { "name": "Dashboard", "icon": "LayoutDashboard", "active": false },
+        { "name": "Workers", "icon": "Users", "active": false },
+        { "name": "Add Worker", "icon": "UserPlus", "active": true },
+        { "name": "Customers", "icon": "UserCheck", "active": false },
+        { "name": "Bookings", "icon": "Briefcase", "active": false },
+        { "name": "IVR Logs", "icon": "PhoneCall", "active": false },
+        { "name": "Reports", "icon": "BarChart3", "active": false }
+      ],
+      "add_worker_form": {
+        "tabs": [
+          { "id": "ivr", "title": "Basic Phone (IVR / Voice)", "desc": "For blue-collar workers using feature phones via 1800-Voice IVR" },
+          { "id": "smartphone", "title": "Smartphone / App", "desc": "For workers with smartphone, WhatsApp & digital KYC" }
+        ],
+        "fields": [
+          { "label": "Full Name", "placeholder": "e.g. Ramesh Chandra", "type": "text" },
+          { "label": "Primary Mobile Number (Used for IVR Broadcast)", "placeholder": "e.g. 9876543210", "type": "tel" },
+          { "label": "Primary Skill Category", "type": "select", "options": ["Electrician", "Plumber", "House Maid", "Carpenter", "Painter", "Gardener"] },
+          { "label": "Preferred Language for IVR Audio Prompt", "type": "select", "options": ["Hindi (हिंदी)", "Kannada (ಕನ್ನಡ)", "Tamil (தமிழ்)", "Telugu (తెలుగు)", "Bengali (বাংলা)", "English"] },
+          { "label": "Operational Ward / Pincode", "placeholder": "e.g. 560102 - Koramangala", "type": "text" },
+          { "label": "Daily Wage / Base Rate Preference (₹)", "placeholder": "e.g. 500", "type": "number" },
+          { "label": "Aadhaar / ID Verification Status", "type": "select", "options": ["Verified via Panchayat / NGO Partner", "Self-declared (Pending Physical Visit)", "Govt ID Uploaded"] }
+        ],
+        "side_info_card": {
+          "title": "Inclusive Dual-Channel Onboarding",
+          "points": [
+            "Voice IVR Engine dials worker mobile in their native language upon incoming job request.",
+            "Keypad Press '1' to Accept, Press '2' to Request Rate Revision (Negotiation).",
+            "Zero literacy barrier: SMS confirmation & voice readback of customer address.",
+            "Direct weekly bank transfer via UPI / DBT or micro-cash nodal centers."
+          ]
+        }
+      }
+    }
+  },
+  "landing_page_specifications": {
+    "hero": {
+      "badge": "Inclusive Local Services Platform",
+      "title": "Find Local Help. Create More Opportunities.",
+      "description": "Connecting households with verified local service professionals through seamless smartphone apps and voice-powered IVR for feature phones.",
+      "primary_cta": "Get Started",
+      "secondary_cta": "Explore Services",
+      "stats": [
+        { "value": "10,000+", "label": "Verified Workers" },
+        { "value": "5,000+", "label": "Happy Customers" },
+        { "value": "20+", "label": "Service Categories" }
+      ]
+    },
+    "features_how_it_works": [
+      {
+        "step": "01",
+        "title": "Choose or Speak Your Need",
+        "desc": "Customers search online or dial our helpline. Request any service with your preferred time and budget."
+      },
+      {
+        "step": "02",
+        "title": "Smart Inclusive Matching",
+        "desc": "Our platform notifies nearby workers via smartphone app and automated voice calls on basic feature phones."
+      },
+      {
+        "step": "03",
+        "title": "Direct Fair Engagement",
+        "desc": "Worker accepts or negotiates transparently. Verified doorstep service with secure pay and safety ratings."
+      }
+    ]
+  },
+  "image_urls": {
+    "hero_worker": {
+      "url": "https://images.unsplash.com/photo-1765021690423-b87c855e21eb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjB3b3JrZXIlMjBlbGVjdHJpY2lhbiUyMHBsdW1iZXJ8ZW58MHx8fHwxNzk2NTQxMjkzfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Indian technician at work representing local verified service partners"
+    },
+    "customer_using_app": {
+      "url": "https://images.unsplash.com/photo-1713130925840-4db3fbcabe4f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjBjdXN0b21lciUyMHVzaW5nJTIwc21hcnRwaG9uZXxlbnwwfHx8fDE3OTY1NDEyOTN8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Indian customer booking local service via smartphone"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Recreate the complete visual style matching the reference: clean blue and white palette (#2563EB primary, #1E3A8A deep navy, slate-50 background, crisp white cards with rounded-xl corners and soft shadows).",
+    "Implement the persistent top Role Switcher bar with 4 tabs: 'Public Landing', 'Customer Dashboard', 'Worker Dashboard', and 'Admin Dashboard' so evaluators can switch immediately without login.",
+    "Build the 4 primary views with rich interactive fidelity: Landing Page, Customer Dashboard, Worker Dashboard, and Admin Dashboard.",
+    "For Customer Dashboard: render greeting 'Welcome back, Raj!', search card with service type & location inputs, and 6 Popular Services category cards (Maid, Deep Cleaning, Plumbing, Electrical, Carpentry, Painting) with icons and counts.",
+    "For Worker Dashboard: render greeting 'Welcome, Suresh Kumar!', Online/Offline toggle switch, 3 highlight stat cards (New Requests, Active Bookings, Total Earnings ₹3,200), and Job Request action cards with 'Negotiate Pay' and 'Accept Job' buttons (showing Phase 2 toast notifications when clicked).",
+    "For Admin Dashboard: render full 'Add Worker' form with 'Basic Phone (IVR / Voice)' and 'Smartphone / App' tabs, complete form fields, and side info card explaining the Dual-Channel IVR engine.",
+    "Include 'Coming in Phase 2' badge or Sonner toast on all actions marked as Phase 2 (such as direct booking submission, payment gateway, live call dispatch).",
+    "Ensure all buttons, interactive links, tabs, and form controls have descriptive `data-testid` attributes (e.g. data-testid='nav-role-switcher-customer', data-testid='add-worker-submit-btn').",
+    "Use Lucide icons throughout (e.g. LayoutDashboard, Wrench, Zap, Sparkles, PhoneCall, Hammer, Paintbrush, IndianRupee, Users, UserPlus).",
+    "Ensure 100% responsiveness across desktop and mobile viewports."
+  ],
+  "accessibility": {
+    "wcag_compliance": "WCAG AA (minimum 4.5:1 text-to-background contrast ratio)",
+    "focus_states": "focus:ring-2 focus:ring-blue-500 focus:outline-none focus:ring-offset-2",
+    "touch_targets": "Minimum 44px x 44px on all buttons and interactive controls",
+    "aria_roles": "All tabs, toggles, dialogs, and navigation elements must have appropriate ARIA attributes"
+  },
+  "motion": {
+    "transitions": "transition-colors duration-150 ease-in-out, transition-shadow duration-150 ease-in-out",
+    "hover_lift": "hover:-translate-y-0.5 hover:shadow-md transition-all duration-200",
+    "reduced_motion": "motion-reduce:transition-none motion-reduce:transform-none"
+  }
+}
