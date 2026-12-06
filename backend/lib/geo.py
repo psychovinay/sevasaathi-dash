@@ -121,6 +121,7 @@ GEO_DATABASE: dict[str, tuple[float, float]] = {
 def geocode_address(area: str | None = None, city: str | None = None, pincode: str | None = None) -> tuple[float, float] | None:
     """Attempts to geocode an address using the local MMR knowledge base.
     Checks pincode first, then specific area, then city.
+    Returns None if not found, allowing callers to handle invalid/unknown areas gracefully.
     """
     if pincode:
         cleaned_pin = pincode.strip()
@@ -142,8 +143,8 @@ def geocode_address(area: str | None = None, city: str | None = None, pincode: s
         if cleaned_city in GEO_DATABASE:
             return GEO_DATABASE[cleaned_city]
 
-    # Default fallback: Kalyan / MMR center
-    return (19.2403, 73.1305)
+    # Return None if not found
+    return None
 
 
 def calculate_haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

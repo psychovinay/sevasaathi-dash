@@ -40,7 +40,6 @@ async def search_workers(
         ref_coords = (lat, lng)
     elif area:
         ref_coords = geocode_address(area=area)
-        # Also keep area text fallback if no coordinates
         if not ref_coords:
             filter_["location.area"] = {"$regex": re.escape(area.strip()), "$options": "i"}
 

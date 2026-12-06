@@ -1,0 +1,68 @@
+{
+  "iteration": 7,
+  "mode": "generate",
+  "summary": "Exercised all 4 criteria from this session's acceptance_matrix (role-based login for Admin/Customer/Proxy/Worker, mixed-channel worker search with 25KM distance badges, proxy portal linked worker status). Backend: ran full pytest suite (40 tests) - all passed, no regressions. These criteria are largely covered by existing seed data and prior backend tests (test_tscheck_proxy_and_location.py, test_tscheck_worker_discovery.py); added 4 new browser checks (one duplicated against the public preview ingress URL per instructions) to close the UI-facing gaps for this session's specific wording (all-4-roles login in one flow, explicit channel-badge text assertions, proxy portal approved/active status).",
+  "passed": 8,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Authentic Indian test accounts can log in across all roles (Admin, Customer, Proxy, Worker)",
+      "name": "login-all-roles",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in sequentially as admin@sevasaathi.test -> /admin (admin-overview visible), customer1@test.com -> /customer (topbar shows 'Priya'), rajesh.proxy@sevasaathi.test -> /proxy (proxy-dashboard visible), worker1@test.com -> /worker (worker-dashboard visible, welcome title shows 'Santosh'), with logout between each via user-menu-logout."
+    },
+    {
+      "criterion": "Authentic Indian test accounts can log in across all roles (Admin, Customer, Proxy, Worker)",
+      "name": "login-all-roles-preview-ingress",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Ran customer1@test.com login against the public preview ingress URL (https://sevasaathi-audit--2or7ku7p.preview.emergentagent.com) -> redirected to /customer with topbar showing 'Priya', confirming the ingress path works end to end."
+    },
+    {
+      "criterion": "Customer can search workers across categories with realistic Indian names and 25 KM distance filter",
+      "name": "worker-search-channel-badges",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Searched plumbing and electrical categories in Kalyan as customer1@test.com; results rendered with 'X KM away' distance badges and authentic Indian worker names (e.g. Pandurang Jadhav, Sumanbai Jadhav, Ramesh Yadav per backend curl)."
+    },
+    {
+      "criterion": "Customer can search workers across categories with realistic Indian names and 25 KM distance filter",
+      "name": "test_tscheck_worker_discovery.py (pre-existing) + GET /workers/search curl",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/workers/search?category=plumbing&area=Kalyan -> 200, 44 results with distanceKm populated and mixed channel values (basic_phone, proxy_managed, smartphone) confirmed via curl; pre-existing pytest suite test_tscheck_worker_discovery.py passed in the full 40-test run."
+    },
+    {
+      "criterion": "Mixed worker channels (smartphone, basic phone, proxy managed) are represented and distinguishable in search",
+      "name": "worker-search-channel-badges",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Asserted plumbing/Kalyan results text contains all three distinct badge labels: 'Smartphone App', 'Voice / Phone Call', and 'Proxy Representative Managed'."
+    },
+    {
+      "criterion": "Mixed worker channels (smartphone, basic phone, proxy managed) are represented and distinguishable in search",
+      "name": "test_tscheck_proxy_and_location.py::test_location_distance_and_25km_radius",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Pre-existing backend test passed as part of the 40-test suite run; search endpoint returns channel field distinguishing smartphone/basic_phone/proxy_managed workers with correct distanceKm."
+    },
+    {
+      "criterion": "Proxy representative can view linked workers and their active status",
+      "name": "proxy-portal-linked-workers-status",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as rajesh.proxy@sevasaathi.test, navigated to /proxy/workers, confirmed worker-manage-card-<id> rows rendered, page text includes 'Approved' badge and Online/Offline availability status text for linked workers."
+    },
+    {
+      "criterion": "Proxy representative can view linked workers and their active status",
+      "name": "test_tscheck_proxy_and_location.py::test_proxy_registration_and_workflow",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /proxy/workers -> 200 lists the represented worker; curl against rajesh.proxy@sevasaathi.test session confirmed real linked worker rows (e.g. Ganesh Kamble, isOnline=true, activationStatus=active) in the live DB."
+    }
+  ]
+}
