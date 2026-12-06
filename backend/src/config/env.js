@@ -18,19 +18,14 @@ const env = {
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean),
-  // Exotel IVR (outbound job-offer calls to basic-phone workers + inbound registration-assistance
+  // Twilio IVR (outbound job-offer calls to basic-phone workers + inbound registration-assistance
   // calls). All optional: when unset, placeJobOfferCall() short-circuits with ivrStatus="not_configured"
   // instead of pretending a call went out. Never read by the frontend.
-  exotel: {
-    apiKey: process.env.EXOTEL_API_KEY || "",
-    apiToken: process.env.EXOTEL_API_TOKEN || "",
-    accountSid: process.env.EXOTEL_ACCOUNT_SID || "",
-    apiHost: process.env.EXOTEL_API_HOST || "api.exotel.com",
-    exophone: process.env.EXOTEL_EXOPHONE || "",
-    outboundAppId: process.env.EXOTEL_OUTBOUND_APP_ID || "",
-    inboundAppId: process.env.EXOTEL_INBOUND_APP_ID || "",
-    publicAppUrl: process.env.PUBLIC_APP_URL || "",
-    webhookToken: process.env.EXOTEL_WEBHOOK_TOKEN || "",
+  twilio: {
+    accountSid: process.env.TWILIO_ACCOUNT_SID || "",
+    authToken: process.env.TWILIO_AUTH_TOKEN || "",
+    fromNumber: process.env.TWILIO_PHONE_NUMBER || "",
+    publicAppUrl: process.env.PUBLIC_APP_URL || process.env.APP_URL || "",
   },
 };
 

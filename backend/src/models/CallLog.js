@@ -4,9 +4,9 @@ export const CALL_DIRECTIONS = ["outbound", "inbound"];
 export const CALL_PURPOSES = ["job_offer", "registration_assistance"];
 export const CALL_STATUSES = ["queued", "initiated", "ringing", "in-progress", "completed", "failed", "busy", "no-answer", "unknown"];
 
-// One row per Exotel call (outbound job-offer calls to basic-phone workers, and inbound
-// registration-assistance calls). Written by backend/src/controllers/exotel.controller.js and
-// backend/src/services/exotel.service.js — never by the frontend, which never talks to Exotel.
+// One row per Twilio call (outbound job-offer calls to basic-phone workers, and inbound
+// registration-assistance calls). Written by backend/src/controllers/twilio.controller.js and
+// backend/src/services/twilio.service.js — never by the frontend, which never talks to Twilio.
 const callLogSchema = new mongoose.Schema(
   {
     callSid: { type: String, default: null },

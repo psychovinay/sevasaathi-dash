@@ -5,7 +5,7 @@ export const OFFER_BY = ["customer", "worker"];
 export const MAX_NEGOTIATION_ROUNDS = 3;
 export const IVR_STATUSES = [
   "not_applicable", // worker is channel=smartphone — no IVR call needed, the app is the notification
-  "not_configured", // worker is channel=basic_phone but Exotel credentials aren't set yet
+  "not_configured", // worker is channel=basic_phone but Twilio credentials aren't set yet
   "queued",
   "initiated",
   "ringing",
@@ -50,7 +50,7 @@ const bookingSchema = new mongoose.Schema(
     respondedAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
-    // IVR (Exotel): only meaningful for channel=basic_phone workers, who have no app to respond in.
+    // IVR (Twilio): only meaningful for channel=basic_phone workers, who have no app to respond in.
     ivrStatus: { type: String, enum: IVR_STATUSES, default: "not_applicable" },
     ivrCallSid: { type: String, default: null },
     // Customer's rating of the worker — only settable once the booking is "completed".

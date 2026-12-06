@@ -153,7 +153,7 @@ export const updateCustomerStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, data: customer });
 });
 
-// GET /api/admin/calls?page&limit — Exotel IVR call log (outbound job-offer calls + inbound
+// GET /api/admin/calls?page&limit — Twilio IVR call log (outbound job-offer calls + inbound
 // registration-assistance calls), newest first.
 export const listCalls = asyncHandler(async (req, res) => {
   const { page, limit } = req.validatedQuery;

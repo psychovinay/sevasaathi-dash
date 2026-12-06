@@ -5,7 +5,7 @@ import CallLog from "../models/CallLog.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory } from "./auth.controller.js";
-import { placeJobOfferCall } from "../services/exotel.service.js";
+import { placeJobOfferCall } from "../services/twilio.service.js";
 import { notify } from "../services/notification.service.js";
 
 // Booking.customer/.worker are populated for display and collapsed to a small summary —
@@ -43,7 +43,7 @@ export function serializeBooking(doc) {
 }
 
 // Fires the IVR call for a basic-phone worker right after a booking is created. Never blocks or
-// fails the booking itself — any Exotel error (or missing config) is recorded on the booking +
+// fails the booking itself — any Twilio error (or missing config) is recorded on the booking +
 // a CallLog row, not swallowed and not reported as a fake success.
 async function maybeTriggerIvr(booking, worker) {
   if (worker.channel !== "basic_phone") return; // smartphone workers are notified in-app instead
@@ -119,7 +119,7 @@ export const listWorkerBookings = asyncHandler(async (req, res) => {
 });
 
 // Atomically applies a worker's accept/reject decision — used by both the authenticated route
-// and the Exotel IVR webhook (digit 1/2) — so a near-simultaneous app tap and phone keypress can
+// and the Twilio IVR webhook (digit 1/2) — so a near-simultaneous app tap and phone keypress can
 // never both "win" and flip the booking twice. The conditional filter (status + lastOfferBy) is
 // the guard: whichever request's findOneAndUpdate loses the race simply matches nothing.
 export async function applyWorkerDecision(bookingId, workerId, decision) {

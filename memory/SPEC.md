@@ -3,7 +3,7 @@
 Inclusive hyperlocal service & employment marketplace.
 - Phase 1 (done): landing + dashboard layouts, Express foundation.
 - Module 2 (done): authentication, role-based authorization, admin dashboard, worker & customer management.
-- Module 3 (done): worker discovery + booking + price negotiation + Exotel IVR (see below).
+- Module 3 (done): worker discovery + booking + price negotiation + Twilio IVR (see below).
 - Module 4 (done): per-booking chat, admin IVR call log page, admin bookings page, admin reports page.
 - Module 5 (done): in-app notifications (bell + full feed, customer & worker), self-service profile editing
   (customer: name/phone/area + password; worker: profile fields + password), see below.
@@ -144,24 +144,31 @@ GET /api/admin/calls · GET /api/admin/bookings?status&page&limit · GET /api/ad
 - Negotiation caps at 3 total offers (initial + up to 2 counters); the responder at round 3 can only
   accept/reject, not counter again.
 
-## Exotel IVR (outbound job-offer calls + inbound registration-assistance calls)
-- Exotel is used ONLY for IVR voice calls — never SMS/WhatsApp. Config: backend/.env `EXOTEL_*` vars
-  (API key/token/account SID/host/ExoPhone/outbound+inbound App IDs) + `PUBLIC_APP_URL` +
-  `EXOTEL_WEBHOOK_TOKEN` (random secret already generated; query-param auth since Exotel can't send
-  custom headers). **No Exotel account exists yet** — all EXOTEL_* values are blank, so
-  `isExotelConfigured()` is false and every IVR attempt records `ivrStatus="not_configured"` + a failed
-  CallLog row. Nothing is ever faked as a successful call.
-- backend/src/services/exotel.service.js — `placeJobOfferCall({booking, worker})`, Connect-to-Flow API call.
+## Twilio IVR (outbound job-offer calls + inbound registration-assistance calls)
+- Twilio is used ONLY for IVR voice calls — never SMS/WhatsApp. Config (via platform secrets, not
+  committed to .env): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, plus
+  `PUBLIC_APP_URL`/`APP_URL` already in backend/.env. **No Twilio account is configured yet** — the
+  user skipped the secrets prompt, so `isTwilioConfigured()` is false and every IVR attempt records
+  `ivrStatus="not_configured"` + a failed CallLog row. Nothing is ever faked as a successful call.
+  (Was built on Exotel through Module 3; switched to Twilio per user request — Exotel code removed.)
+- backend/src/services/twilio.service.js — `placeJobOfferCall({booking, worker})` calls
+  `client.calls.create()`. Unlike Exotel's App Bazaar, the ENTIRE voice flow (job details read aloud +
+  keypad capture) is generated as TwiML in this app — no external IVR builder/flow IDs needed.
+  `sayLanguageFor(preferredLanguage)` maps the worker's language (Marathi/Hindi/English/Gujarati/
+  Kannada/Tamil/Telugu/Bengali) to a Twilio `<Say>` language code, defaulting to English.
 - When a booking is created for a `channel=basic_phone` worker, `maybeTriggerIvr()` (in
   booking.controller.js) automatically calls them (smartphone workers are notified in-app only).
-- POST /api/webhooks/exotel/ivr — Passthru applet: digit "1"=accept/"2"=reject -> `applyWorkerDecision()`
-  (same atomic function the authenticated accept/reject route uses). Also logs inbound
-  registration-assistance calls (admin-assisted registration via POST /api/admin/workers stays the actual
-  registration path — the call is logged only, not auto-processed).
-- POST /api/webhooks/exotel/status — terminal/answered call status callbacks; updates CallLog + the
-  booking's `ivrStatus`. Both webhooks require `?token=<EXOTEL_WEBHOOK_TOKEN>` (403 without it/wrong value).
+- POST /api/webhooks/twilio/voice — TwiML: says the job category/area/price, then `<Gather numDigits=1>`
+  posting to /gather. POST /api/webhooks/twilio/gather — digit "1"=accept/"2"=reject ->
+  `applyWorkerDecision()` (same atomic function the authenticated accept/reject route uses).
+  POST /api/webhooks/twilio/status — call-status callbacks; updates CallLog + the booking's `ivrStatus`.
+  POST /api/webhooks/twilio/inbound — logs a basic-phone worker's direct call asking for registration
+  help (admin-assisted registration via POST /api/admin/workers stays the actual registration path;
+  point the Twilio number's "A call comes in" webhook at this URL in the Twilio Console).
+- All four webhooks verify Twilio's `X-Twilio-Signature` header against `TWILIO_AUTH_TOKEN` (fail
+  closed: 403 if the token is unset or the signature doesn't match) — no shared query-token scheme.
 - CallLog model (backend/src/models/CallLog.js) stores every call (queued/failed/completed/etc, with
-  failureReason). GET /api/admin/calls (admin) lists them — no frontend page yet.
+  failureReason) — unchanged by the Exotel->Twilio swap. GET /api/admin/calls + /admin/calls page.
 
 ## Frontend routes
 / · /login · /register(?role=worker) · /admin/login · /auth/callback (Google return)

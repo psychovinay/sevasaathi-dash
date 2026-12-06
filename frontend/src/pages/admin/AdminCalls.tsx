@@ -28,7 +28,7 @@ export default function AdminCalls() {
       <div className="space-y-6 animate-fade-up" data-testid="admin-calls">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">IVR Call Logs</h1>
-          <p className="mt-1 text-sm text-slate-600">Every Exotel call — outbound job offers and inbound registration assistance.</p>
+          <p className="mt-1 text-sm text-slate-600">Every Twilio call — outbound job offers and inbound registration assistance.</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white shadow-[var(--shadow-card)]">
