@@ -15,6 +15,8 @@ class LocationFields(BaseModel):
     area: str = Field(min_length=2, max_length=200)
     city: str = ""
     pincode: str = ""
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
 
     @field_validator("area")
     @classmethod
@@ -30,6 +32,60 @@ class LocationFields(BaseModel):
     @classmethod
     def _norm_pincode(cls, v: str) -> str:
         return normalize_pincode(v)
+
+
+class RegisterProxyInput(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str
+    password: str = Field(min_length=8, max_length=128)
+    phone: str
+    relationship: str = Field(default="Community Representative", max_length=100)
+    organization: Optional[str] = Field(default="", max_length=120)
+    area: str = ""
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+
+    @field_validator("name")
+    @classmethod
+    def _trim_name(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("email")
+    @classmethod
+    def _norm_email(cls, v: str) -> str:
+        return normalize_email(v)
+
+    @field_validator("phone")
+    @classmethod
+    def _norm_phone(cls, v: str) -> str:
+        return normalize_phone(v)
+
+
+class RequestWorkerRepresentationInput(BaseModel):
+    workerPhone: str
+    workerName: str = Field(min_length=2, max_length=120)
+    serviceCategory: str = Field(min_length=1)
+    skills: list[str] = []
+    experienceYears: int = Field(ge=0, le=60)
+    preferredLanguage: Literal["Marathi", "Hindi", "English", "Gujarati", "Kannada", "Tamil", "Telugu", "Bengali"] = "Marathi"
+    area: str = Field(min_length=2, max_length=200)
+    city: str = ""
+    pincode: str = ""
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    consentGiven: bool = True
+    consentMethod: Literal["verbal_confirmed", "written_form", "phone_verified"] = "verbal_confirmed"
+    notes: Optional[str] = ""
+
+    @field_validator("workerPhone")
+    @classmethod
+    def _norm_phone(cls, v: str) -> str:
+        return normalize_phone(v)
+
+    @field_validator("serviceCategory")
+    @classmethod
+    def _lower_category(cls, v: str) -> str:
+        return v.strip().lower()
 
 
 class AvailabilityFields(BaseModel):
@@ -68,6 +124,8 @@ class RegisterCustomerInput(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     phone: Optional[str] = None
     area: str = ""
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
 
     @field_validator("name")
     @classmethod
@@ -125,6 +183,8 @@ class UpdateMeInput(BaseModel):
     name: Optional[str] = Field(default=None, min_length=2, max_length=120)
     phone: Optional[str] = None
     area: Optional[str] = Field(default=None, max_length=80)
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
 
     @field_validator("phone")
     @classmethod

@@ -47,6 +47,7 @@ def serialize_booking(doc: dict, worker_map: dict | None = None, customer_map: d
             "channel": w.get("channel"),
             "location": w.get("location", {}),
             "picture": w.get("_picture"),
+            "proxy": w.get("_proxy"),
         }
     elif worker_id is not None:
         b["worker"] = str(worker_id)
@@ -70,10 +71,30 @@ async def build_worker_map(worker_ids: list, include_picture: bool = False) -> d
         if user_ids:
             users = await db.users.find({"_id": {"$in": user_ids}}, {"picture": 1}).to_list(length=None)
             picture_map = {str(u["_id"]): u.get("picture") for u in users}
+    # Proxy representation lookup for proxy_managed workers
+    proxy_map: dict = {}
+    proxy_managed_ids = [d["_id"] for d in docs if d.get("channel") == "proxy_managed"]
+    if proxy_managed_ids:
+        auths = await db.proxyauthorizations.find({"worker": {"$in": proxy_managed_ids}, "status": "approved"}).to_list(length=None)
+        if auths:
+            p_ids = [a["proxyUser"] for a in auths]
+            p_users = await db.users.find({"_id": {"$in": p_ids}}).to_list(length=None)
+            p_user_dict = {str(u["_id"]): u for u in p_users}
+            for a in auths:
+                pu = p_user_dict.get(str(a["proxyUser"]))
+                if pu:
+                    proxy_map[str(a["worker"])] = {
+                        "proxyName": pu.get("name"),
+                        "proxyPhone": pu.get("phone"),
+                        "relationship": a.get("relationship", "Representative"),
+                    }
+
     out = {}
     for d in docs:
+        wid = str(d["_id"])
         d["_picture"] = picture_map.get(str(d["user"])) if include_picture and d.get("user") else None
-        out[str(d["_id"])] = d
+        d["_proxy"] = proxy_map.get(wid)
+        out[wid] = d
     return out
 
 

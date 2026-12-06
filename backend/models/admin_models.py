@@ -57,3 +57,8 @@ class WorkerStatusInput(BaseModel):
 
 class CustomerStatusInput(BaseModel):
     isActive: bool
+
+
+class ProxyApprovalInput(BaseModel):
+    action: Literal["approve", "reject"]
+    notes: Optional[str] = ""

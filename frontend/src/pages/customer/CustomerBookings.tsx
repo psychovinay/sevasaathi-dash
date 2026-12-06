@@ -41,7 +41,14 @@ function BookingCard({ booking }: { booking: Booking }) {
         </div>
         <div className="mt-1.5 flex items-center gap-2">
           <WorkerAvatar picture={booking.worker?.picture} name={booking.worker?.fullName ?? "Worker"} size="sm" testId={`customer-booking-${booking.id}-worker-avatar`} />
-          <p className="text-sm font-medium text-slate-700">{booking.worker?.fullName ?? "Worker"} · {booking.worker ? booking.worker.phone : ""}</p>
+          <div>
+            <p className="text-sm font-medium text-slate-700">{booking.worker?.fullName ?? "Worker"} · {booking.worker ? booking.worker.phone : ""}</p>
+            {booking.worker?.proxy && (
+              <p className="text-xs text-purple-700 font-medium">
+                Managed by Representative: <strong>{booking.worker.proxy.proxyName}</strong> ({booking.worker.proxy.relationship})
+              </p>
+            )}
+          </div>
         </div>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><MapPin className="h-4 w-4 text-slate-400" /> {booking.area}</p>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600"><Clock className="h-4 w-4 text-slate-400" /> Requested {formatDate(booking.createdAt)}{booking.scheduledDate ? ` · for ${formatDate(booking.scheduledDate)}` : ""}</p>

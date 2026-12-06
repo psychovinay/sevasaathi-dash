@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BadgeCheck, Users, UserRound, LayoutGrid, Smartphone, PhoneCall, Search, Handshake, ShieldCheck, Wrench, Briefcase } from "lucide-react";
+import { ArrowRight, BadgeCheck, Users, UserRound, LayoutGrid, Smartphone, PhoneCall, Search, Handshake, ShieldCheck, Wrench, Briefcase, Navigation, Compass, HeartHandshake } from "lucide-react";
 import PublicNavbar from "@/components/layout/PublicNavbar";
 import PublicFooter from "@/components/layout/PublicFooter";
 import ServiceGrid from "@/components/common/ServiceGrid";
@@ -10,9 +10,9 @@ import SampleDataBadge from "@/components/common/SampleDataBadge";
 const STAT_ICONS = [Users, UserRound, LayoutGrid];
 
 const STEPS = [
-  { icon: Search, title: "Tell us what you need", desc: "Pick a service and your area online, or call our helpline from any phone." },
-  { icon: PhoneCall, title: "Nearby workers are notified", desc: "Smartphone workers get an app alert; basic-phone workers get a voice call in their language." },
-  { icon: Handshake, title: "Agree a fair price", desc: "Workers accept or suggest a price. You confirm, and verified help arrives at your door." },
+  { icon: Compass, title: "Hyperlocal 25 KM Discovery", desc: "Customers and workers connect across precision distances. See genuine travel distance and nearest verified help first." },
+  { icon: Users, title: "Proxy-Powered Access", desc: "Skilled workers without smartphones participate via trusted community representatives while retaining their own identity and earnings." },
+  { icon: Handshake, title: "Fair Transparent Negotiation", desc: "Agree on rates through transparent offer rounds with zero hidden middlemen commissions. Complete jobs with verified ratings." },
 ];
 
 function Hero() {
@@ -24,16 +24,19 @@ function Hero() {
             <BadgeCheck className="h-4 w-4" /> Inclusive Local Services Platform
           </span>
           <h1 className="mt-5 text-[40px] font-extrabold leading-[1.08] text-slate-900 sm:text-5xl lg:text-[56px]" data-testid="hero-title">
-            Find Local Help.<br />Create More<br />Opportunities.
+            Skills Over Smartphones.<br />Opportunities for<br />Everyone.
           </h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
-            Connect with trusted local service providers or find job opportunities — with or without a smartphone.
+            Connect with skilled local tradespeople within 25 KM. Workers without smartphones participate with dignity through trusted proxy representatives.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/register" className="inline-flex h-12 items-center gap-2 rounded-lg bg-blue-600 px-6 text-[15px] font-semibold text-white shadow-md shadow-blue-600/20 transition-colors duration-150 hover:bg-blue-700" data-testid="hero-get-started-button">
               Get Started <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="#how-it-works" className="inline-flex h-12 items-center rounded-lg border border-slate-300 bg-white px-6 text-[15px] font-semibold text-slate-800 transition-colors duration-150 hover:border-blue-300 hover:text-blue-700" data-testid="hero-how-it-works-button">
+            <Link to="/register/proxy" className="inline-flex h-12 items-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-5 text-[15px] font-semibold text-purple-700 transition-colors duration-150 hover:bg-purple-100" data-testid="hero-proxy-button">
+              <Users className="h-4 w-4" /> Act as a Proxy
+            </Link>
+            <a href="#how-it-works" className="inline-flex h-12 items-center rounded-lg border border-slate-300 bg-white px-5 text-[15px] font-semibold text-slate-800 transition-colors duration-150 hover:border-blue-300 hover:text-blue-700" data-testid="hero-how-it-works-button">
               How It Works
             </a>
           </div>
@@ -116,6 +119,96 @@ function HowItWorks() {
   );
 }
 
+function ProxyAndLocationFeatures() {
+  return (
+    <section className="bg-slate-50 py-16 sm:py-24 border-y border-slate-200" data-testid="proxy-location-features">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+            Differentiating Innovations
+          </span>
+          <h2 className="mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
+            Bridging the Digital Divide with Genuine Proximity
+          </h2>
+          <p className="mt-3 text-base text-slate-600 sm:text-lg">
+            "Skills over smartphones. Opportunities for everyone." — SevaSaathi ensures that lack of a mobile app never locks an artisan or technician out of their local economy.
+          </p>
+        </div>
+
+        <div className="mt-14 grid gap-8 md:grid-cols-2">
+          {/* Feature 1: Proxy-Powered Access */}
+          <div className="rounded-3xl border border-purple-200/80 bg-white p-8 shadow-sm relative overflow-hidden">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-700 mb-6">
+              <Users className="h-6 w-6" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900">1. Proxy-Powered Access</h3>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-purple-700">
+              Representative Management for Workers Without Smartphones
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">
+              Over 40% of micro-contractors and skilled laborers in urban clusters use basic feature phones or shared family devices. Through SevaSaathi's verified Proxy architecture:
+            </p>
+            <ul className="mt-5 space-y-3 text-sm text-slate-700">
+              <li className="flex items-start gap-2.5">
+                <ShieldCheck className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
+                <span><strong>Worker Owns Identity:</strong> The profile, star ratings, and job records belong exclusively to the actual worker, not the representative.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <ShieldCheck className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
+                <span><strong>Recorded Worker Consent:</strong> Formal verbal or written consent is audited before an administrator reviews and approves representation.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <ShieldCheck className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
+                <span><strong>Dedicated Representative Dashboard:</strong> Proxies update availability, negotiate fair rates, and record genuine job completions.</span>
+              </li>
+            </ul>
+            <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-xs text-slate-500">Zero smartphone required for the artisan</span>
+              <Link to="/register/proxy" className="text-xs font-bold text-purple-700 hover:text-purple-800 inline-flex items-center gap-1">
+                Register as Representative →
+              </Link>
+            </div>
+          </div>
+
+          {/* Feature 2: Hyperlocal 25 KM Radius Discovery */}
+          <div className="rounded-3xl border border-blue-200/80 bg-white p-8 shadow-sm relative overflow-hidden">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 mb-6">
+              <Compass className="h-6 w-6" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900">2. Hyperlocal 25 KM Job Discovery</h3>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-blue-700">
+              Accurate Distance-Sorted Geospatial Matching
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">
+              Local service work requires fast travel, minimal transit costs, and prompt arrivals. Our platform eliminates arbitrary city-wide listings in favor of accurate proximity:
+            </p>
+            <ul className="mt-5 space-y-3 text-sm text-slate-700">
+              <li className="flex items-start gap-2.5">
+                <Navigation className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <span><strong>Precision Geocoding & GPS:</strong> Coordinates are derived from browser geolocation or offline local PIN and locality indexes across Mumbai, Thane, Kalyan & Dombivli.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Navigation className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <span><strong>Default 25 KM Radius:</strong> Customers only see workers within 25 KM by default, sorted nearest-distance first using Haversine calculation.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Navigation className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                <span><strong>Expandable Boundary:</strong> If fewer nearby specialists are online, one tap expands search to 100 KM without leaving the screen.</span>
+              </li>
+            </ul>
+            <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-xs text-slate-500">Live distance calculated on every card</span>
+              <Link to="/customer/find-workers" className="text-xs font-bold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1">
+                Explore Nearby Workers →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function About() {
   return (
     <section id="about" className="scroll-mt-20 py-16 sm:py-20" data-testid="landing-about">
@@ -128,18 +221,23 @@ function About() {
             accept work with a single key press — while customers enjoy a modern app experience.
           </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[var(--shadow-card)]">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Smartphone className="h-5 w-5" /></span>
-            <h3 className="mt-4 font-bold text-slate-900">Smartphone workers</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">See job requests, negotiate and track earnings in the app.</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[var(--shadow-card)]">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Smartphone className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold text-slate-900">Smartphone workers</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">See job requests, negotiate and track earnings in the app.</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[var(--shadow-card)]">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><Users className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold text-slate-900">Proxy-managed workers</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">Trusted community representatives manage app bookings on their behalf.</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[var(--shadow-card)]">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><PhoneCall className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-bold text-slate-900">Basic phone workers</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">Receive job offers by voice call and reply using the keypad.</p>
+            </div>
           </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[var(--shadow-card)]">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><PhoneCall className="h-5 w-5" /></span>
-            <h3 className="mt-4 font-bold text-slate-900">Basic phone workers</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">Receive job offers by voice call and reply using the keypad.</p>
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -155,22 +253,30 @@ function GetStarted() {
               <h2 className="text-3xl font-bold">Get started with SevaSaathi</h2>
               <p className="mt-2 text-blue-100">Create a free account in under a minute — as a customer or as a worker.</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <Link to="/register?role=customer" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-customer-link">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><Wrench className="h-5 w-5" /></span>
                 <span className="flex-1">
                   <span className="block font-semibold">I need a service</span>
-                  <span className="block text-xs text-slate-500">Sign up as a customer</span>
+                  <span className="block text-xs text-slate-500">Sign up as customer</span>
                 </span>
                 <ArrowRight className="h-4 w-4 text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
               <Link to="/register?role=worker" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-worker-link">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><Briefcase className="h-5 w-5" /></span>
                 <span className="flex-1">
-                  <span className="block font-semibold">I'm looking for work</span>
-                  <span className="block text-xs text-slate-500">Sign up as a worker</span>
+                  <span className="block font-semibold">Looking for work</span>
+                  <span className="block text-xs text-slate-500">Sign up as worker</span>
                 </span>
                 <ArrowRight className="h-4 w-4 text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </Link>
+              <Link to="/register/proxy" className="group flex items-center gap-3 rounded-2xl bg-white p-4 text-slate-900 transition-shadow duration-200 hover:shadow-xl" data-testid="get-started-proxy-link">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><Users className="h-5 w-5" /></span>
+                <span className="flex-1">
+                  <span className="block font-semibold">Trusted Proxy</span>
+                  <span className="block text-xs text-slate-500">Represent workers</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-purple-600 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
@@ -188,6 +294,7 @@ export default function Landing() {
         <Hero />
         <Services />
         <HowItWorks />
+        <ProxyAndLocationFeatures />
         <About />
         <GetStarted />
       </main>

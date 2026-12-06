@@ -78,13 +78,23 @@ async def create_booking(payload: CreateBookingInput, user: dict = Depends(requi
     booking_doc["_id"] = result.inserted_id
     await maybe_trigger_ivr(booking_doc, worker)
     # Smartphone workers get an in-app notification instead of a call.
-    await notify(
-        worker.get("user"),
-        type="booking_created",
-        title="New booking request",
-        body=f"{user['name']} requested {payload.serviceCategory} service in {payload.area}.",
-        booking=booking_doc["_id"],
-    )
+    # Proxy-managed workers notify their proxy representative
+    if worker.get("channel") == "proxy_managed" and worker.get("managedByProxy"):
+        await notify(
+            worker["managedByProxy"],
+            type="booking_created",
+            title="New booking for your represented worker",
+            body=f"{user['name']} requested {payload.serviceCategory} service for {worker['fullName']} in {payload.area}.",
+            booking=booking_doc["_id"],
+        )
+    elif worker.get("user"):
+        await notify(
+            worker.get("user"),
+            type="booking_created",
+            title="New booking request",
+            body=f"{user['name']} requested {payload.serviceCategory} service in {payload.area}.",
+            booking=booking_doc["_id"],
+        )
     return {"success": True, "data": serialize_booking(booking_doc)}
 
 

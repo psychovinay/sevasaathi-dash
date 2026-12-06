@@ -13,6 +13,7 @@ from lib.auth import end_session, get_current_user, get_optional_user, require_d
 from lib.db import db
 from lib.errors import AppError
 from lib.google_service import fetch_google_identity
+from lib.geo import geocode_address
 from lib.guards import assert_category, assert_email_free, assert_phone_free
 from lib.security import hash_password, verify_password
 from lib.serializers import serialize_user, serialize_worker_profile
@@ -22,6 +23,7 @@ from models.auth_models import (
     GoogleSessionInput,
     LoginInput,
     RegisterCustomerInput,
+    RegisterProxyInput,
     RegisterWorkerInput,
     UpdateMeInput,
 )
@@ -44,6 +46,12 @@ async def me_payload(user: dict) -> dict:
 async def register_customer(payload: RegisterCustomerInput, request: Request, response: Response):
     await assert_email_free(payload.email)
     now = datetime.utcnow()
+    coords = None
+    if payload.latitude is not None and payload.longitude is not None:
+        coords = (payload.latitude, payload.longitude)
+    else:
+        coords = geocode_address(area=payload.area)
+
     user_doc = {
         "name": payload.name,
         "email": payload.email,
@@ -53,7 +61,48 @@ async def register_customer(payload: RegisterCustomerInput, request: Request, re
         "authProviders": ["password"],
         "picture": "",
         "avatarPath": None,
-        "location": {"area": payload.area or ""},
+        "location": {
+            "area": payload.area or "",
+            "latitude": coords[0] if coords else None,
+            "longitude": coords[1] if coords else None,
+        },
+        "isActive": True,
+        "lastLoginAt": now,
+        "createdAt": now,
+        "updatedAt": now,
+    }
+    result = await db.users.insert_one(user_doc)
+    user_doc["_id"] = result.inserted_id
+    await start_session(response, request, user_doc["_id"])
+    return {"success": True, "data": await me_payload(user_doc)}
+
+
+@router.post("/register/proxy", status_code=201)
+async def register_proxy(payload: RegisterProxyInput, request: Request, response: Response):
+    await assert_email_free(payload.email)
+    now = datetime.utcnow()
+    coords = None
+    if payload.latitude is not None and payload.longitude is not None:
+        coords = (payload.latitude, payload.longitude)
+    else:
+        coords = geocode_address(area=payload.area)
+
+    user_doc = {
+        "name": payload.name,
+        "email": payload.email,
+        "phone": payload.phone,
+        "passwordHash": hash_password(payload.password),
+        "role": "proxy",
+        "authProviders": ["password"],
+        "relationship": payload.relationship,
+        "organization": payload.organization or "",
+        "picture": "",
+        "avatarPath": None,
+        "location": {
+            "area": payload.area or "",
+            "latitude": coords[0] if coords else None,
+            "longitude": coords[1] if coords else None,
+        },
         "isActive": True,
         "lastLoginAt": now,
         "createdAt": now,
@@ -71,6 +120,16 @@ async def register_worker(payload: RegisterWorkerInput, request: Request, respon
     await assert_phone_free(payload.phone)
     await assert_category(payload.serviceCategory)
     now = datetime.utcnow()
+    coords = None
+    if payload.location.latitude is not None and payload.location.longitude is not None:
+        coords = (payload.location.latitude, payload.location.longitude)
+    else:
+        coords = geocode_address(area=payload.location.area, city=payload.location.city, pincode=payload.location.pincode)
+
+    loc_dict = payload.location.model_dump()
+    loc_dict["latitude"] = coords[0] if coords else None
+    loc_dict["longitude"] = coords[1] if coords else None
+
     user_doc = {
         "name": payload.name,
         "email": payload.email,
@@ -80,7 +139,7 @@ async def register_worker(payload: RegisterWorkerInput, request: Request, respon
         "authProviders": ["password"],
         "picture": "",
         "avatarPath": None,
-        "location": {"area": payload.location.area},
+        "location": loc_dict,
         "isActive": True,
         "lastLoginAt": now,
         "createdAt": now,
@@ -98,7 +157,7 @@ async def register_worker(payload: RegisterWorkerInput, request: Request, respon
                 "skills": payload.skills,
                 "serviceCategory": payload.serviceCategory,
                 "experienceYears": payload.experienceYears,
-                "location": payload.location.model_dump(),
+                "location": loc_dict,
                 "preferredLanguage": payload.preferredLanguage,
                 "availability": payload.availability.model_dump(),
                 "ivrEnabled": False,
@@ -138,7 +197,7 @@ async def _password_login(payload: LoginInput, request: Request, response: Respo
 
 @router.post("/login")
 async def login(payload: LoginInput, request: Request, response: Response):
-    return await _password_login(payload, request, response, ["customer", "worker"], "Admins must sign in on the admin login page")
+    return await _password_login(payload, request, response, ["customer", "worker", "proxy"], "Admins must sign in on the admin login page")
 
 
 @router.post("/admin/login")
@@ -199,7 +258,23 @@ async def update_me(payload: UpdateMeInput, user: dict = Depends(get_current_use
     if payload.phone is not None:
         update["phone"] = payload.phone
     if payload.area is not None:
-        update["location"] = {"area": payload.area}
+        coords = None
+        if payload.latitude is not None and payload.longitude is not None:
+            coords = (payload.latitude, payload.longitude)
+        else:
+            coords = geocode_address(area=payload.area)
+        update["location"] = {
+            "area": payload.area,
+            "latitude": coords[0] if coords else None,
+            "longitude": coords[1] if coords else None,
+        }
+    elif payload.latitude is not None and payload.longitude is not None:
+        current_loc = user.get("location") or {}
+        update["location"] = {
+            **current_loc,
+            "latitude": payload.latitude,
+            "longitude": payload.longitude,
+        }
     if update:
         update["updatedAt"] = datetime.utcnow()
         await db.users.update_one({"_id": user["_id"]}, {"$set": update})

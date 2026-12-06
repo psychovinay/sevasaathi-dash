@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, Search, CalendarCheck, Bell, User, Inbox, Wallet, Clock,
-  Users, UserPlus, UserCheck, Briefcase, PhoneCall, BarChart3,
+  Users, UserPlus, UserCheck, Briefcase, PhoneCall, BarChart3, ShieldCheck,
 } from "lucide-react";
 
 import type { Role } from "@/types/api";
@@ -32,10 +32,19 @@ export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
     { key: "profile", label: "Profile", icon: User, path: "/worker/profile" },
     { key: "availability", label: "Availability", icon: Clock, path: "/worker/availability" },
   ],
+  proxy: [
+    { key: "dashboard", label: "Proxy Dashboard", icon: LayoutDashboard, path: "/proxy" },
+    { key: "workers", label: "Represented Workers", icon: Users, path: "/proxy/workers" },
+    { key: "request-worker", label: "Add Worker", icon: UserPlus, path: "/proxy/workers/new" },
+    { key: "bookings", label: "Worker Bookings", icon: Inbox, path: "/proxy/bookings" },
+    { key: "activity", label: "Activity Log", icon: Clock, path: "/proxy/activity" },
+    { key: "profile", label: "Profile", icon: User, path: "/proxy/profile" },
+  ],
   admin: [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/admin" },
     { key: "workers", label: "Workers", icon: Users, path: "/admin/workers" },
     { key: "add-worker", label: "Add Worker", icon: UserPlus, path: "/admin/workers/new" },
+    { key: "proxies", label: "Proxy Approvals", icon: ShieldCheck, path: "/admin/proxies" },
     { key: "customers", label: "Customers", icon: UserCheck, path: "/admin/customers" },
     { key: "bookings", label: "Bookings", icon: Briefcase, path: "/admin/bookings" },
     { key: "ivr-logs", label: "IVR Logs", icon: PhoneCall, path: "/admin/calls" },

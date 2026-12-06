@@ -197,12 +197,25 @@ GET /api/admin/calls · GET /api/admin/bookings?status&page&limit · GET /api/ad
   failureReason) — unchanged by the Exotel->Twilio swap. GET /api/admin/calls + /admin/calls page.
 
 ## Frontend routes
-/ · /login · /register(?role=worker) · /admin/login · /auth/callback (Google return)
+/ · /login · /register(?role=worker) · /register/proxy · /admin/login · /auth/callback (Google return)
 /customer, /customer/find-workers (search + book, both channels now bookable), /customer/bookings (full
 list + negotiate/cancel) (customer)
 /worker, /worker/bookings (full list + accept/reject/counter/complete), /worker/onboarding (worker)
-/admin, /admin/workers, /admin/workers/new, /admin/customers (admin). ProtectedRoute redirects wrong roles to
-their own home.
+/proxy, /proxy/workers, /proxy/workers/new, /proxy/bookings, /proxy/activity (proxy representative)
+/admin, /admin/workers, /admin/workers/new, /admin/proxies, /admin/customers, /admin/bookings, /admin/calls, /admin/reports (admin). ProtectedRoute redirects wrong roles to their own home.
+
+## Proxy-Powered Participation (Non-Smartphone Workers)
+- Actual workers without smartphones retain their own identities, skills, ratings, and job records.
+- Trusted proxies register at `/register/proxy` and manage linked workers under `/proxy`.
+- Requests include worker consent (`verbal_confirmed`, `written_form`, `phone_verified`) and require Admin approval at `/admin/proxies`.
+- Proxies can update permitted worker profile fields, toggle availability, and record genuine decisions on job requests.
+- All actions are logged immutably in `/api/proxy/activity`.
+
+## Hyperlocal 25 KM Location-Based Discovery
+- Location data supports GPS coordinates via browser geolocation and fallback local geocoding covering Mumbai, Thane, Kalyan, Dombivli, and MMR PIN codes.
+- Distances are calculated using the Haversine formula (`lib/geo.py`).
+- GET `/api/workers/search` sorts by nearest distance and filters within 25 KM by default, with an expandable radius option for edge locations.
+- Distance badges and proxy representative notes are rendered on worker cards and bookings.
 - Worker sidebar: single "Bookings" nav item (previously two items pointing at the same route — fixed,
   that was causing a double-highlight glitch).
 - Shared `NegotiationPanel` + `NegotiationHistory` (components/common/NegotiationPanel.tsx) render the

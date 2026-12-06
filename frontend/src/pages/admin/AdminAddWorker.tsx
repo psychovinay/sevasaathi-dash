@@ -16,7 +16,7 @@ import { ACTIVATION_LABELS, VERIFICATION_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import type { ActivationStatus, VerificationStatus, WorkerChannel, WorkerProfileInput } from "@/types/api";
 
-const TABS: { id: WorkerChannel; label: string; icon: typeof PhoneCall }[] = [
+const TABS: { id: "basic_phone" | "smartphone"; label: string; icon: typeof PhoneCall }[] = [
   { id: "basic_phone", label: "Basic Phone Worker (IVR)", icon: PhoneCall },
   { id: "smartphone", label: "Smartphone Worker", icon: Smartphone },
 ];
@@ -32,11 +32,16 @@ const INFO: Record<WorkerChannel, { title: string; body: string; points: string[
     body: "This worker gets an app account. Share the email and temporary password with them so they can log in.",
     points: ["Logs in with email and password", "Sees job requests in the app", "Can be verified and activated here"],
   },
+  proxy_managed: {
+    title: "Proxy-Managed Worker",
+    body: "This worker is represented by an authorized proxy who manages jobs and communications on their behalf.",
+    points: ["Managed via Proxy Portal", "Actual worker identity is preserved", "Consent recorded and admin verified"],
+  },
 };
 
 export default function AdminAddWorker() {
   const navigate = useNavigate();
-  const [channel, setChannel] = useState<WorkerChannel>("basic_phone");
+  const [channel, setChannel] = useState<"basic_phone" | "smartphone">("basic_phone");
   const [fullName, setFullName] = useState("");
   const [account, setAccount] = useState({ email: "", password: "" });
   const [profile, setProfile] = useState<WorkerProfileInput>(EMPTY_WORKER_PROFILE);

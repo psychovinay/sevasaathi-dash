@@ -8,7 +8,7 @@ import NotificationBell from "@/components/layout/NotificationBell";
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "U";
 
-const ROLE_LABEL = { customer: "Customer", worker: "Worker", admin: "Administrator" } as const;
+const ROLE_LABEL = { customer: "Customer", worker: "Worker", admin: "Administrator", proxy: "Trusted Proxy" } as const;
 
 // Signed-in user's chip + account menu. Logout always goes through lib/session.endSession().
 export default function UserChip({ showBell = false }: { showBell?: boolean }) {

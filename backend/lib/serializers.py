@@ -6,15 +6,22 @@ from lib.serialize import iso
 
 def serialize_user(doc: dict) -> dict:
     u = dict(doc)
+    loc = u.get("location") or {}
     out = {
         "id": str(u["_id"]),
         "name": u.get("name", ""),
         "email": u.get("email", ""),
         "phone": u.get("phone", ""),
         "role": u["role"],
+        "relationship": u.get("relationship", ""),
+        "organization": u.get("organization", ""),
         "authProviders": u.get("authProviders", []),
         "picture": u.get("picture", ""),
-        "location": {"area": (u.get("location") or {}).get("area", "")},
+        "location": {
+            "area": loc.get("area", ""),
+            "latitude": loc.get("latitude"),
+            "longitude": loc.get("longitude"),
+        },
         "isActive": u.get("isActive", True),
         "createdAt": iso(u.get("createdAt")),
         "updatedAt": iso(u.get("updatedAt")),
@@ -44,6 +51,7 @@ def serialize_worker_profile(doc: dict) -> dict:
         "activationStatus": w.get("activationStatus", "inactive"),
         "registeredBy": w.get("registeredBy"),
         "registeredByAdmin": str(w["registeredByAdmin"]) if w.get("registeredByAdmin") else None,
+        "managedByProxy": str(w["managedByProxy"]) if w.get("managedByProxy") else None,
         "verifiedAt": iso(w.get("verifiedAt")),
         "createdAt": iso(w.get("createdAt")),
         "updatedAt": iso(w.get("updatedAt")),

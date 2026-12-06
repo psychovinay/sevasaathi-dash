@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { AlertCircle, Briefcase, Loader2, Wrench } from "lucide-react";
+import { AlertCircle, Briefcase, Loader2, Wrench, Users } from "lucide-react";
 import AuthShell from "@/components/auth/AuthShell";
 import { AuthDivider, AuthLink } from "@/components/auth/LoginForm";
 import GoogleButton from "@/components/auth/GoogleButton";
@@ -75,6 +75,16 @@ export default function Register() {
             <t.icon className="h-4 w-4" /> {t.label}
           </button>
         ))}
+      </div>
+
+      <div className="mt-3 text-center">
+        <Link
+          to="/register/proxy"
+          data-testid="register-as-proxy-link"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 px-3 py-1.5 rounded-full transition-colors"
+        >
+          <Users className="h-3.5 w-3.5" /> Represent a non-smartphone worker? Register as Proxy →
+        </Link>
       </div>
 
       <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate data-testid={`register-${kind}-form`}>

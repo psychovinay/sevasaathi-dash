@@ -25,6 +25,7 @@ export function useMe() {
 
 export function homeFor(me: MePayload): string {
   if (me.user.role === "admin") return "/admin";
+  if (me.user.role === "proxy") return "/proxy";
   if (me.user.role === "worker") return me.workerProfile ? "/worker" : "/worker/onboarding";
   return "/customer";
 }

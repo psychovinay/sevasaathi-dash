@@ -42,7 +42,7 @@ export interface HealthStatus {
 }
 
 // backend/src/models/User.js
-export type Role = "customer" | "worker" | "admin";
+export type Role = "customer" | "worker" | "admin" | "proxy";
 
 export interface AuthUser {
   id: string;
@@ -50,9 +50,11 @@ export interface AuthUser {
   email: string;
   phone: string;
   role: Role;
+  relationship?: string;
+  organization?: string;
   authProviders: ("password" | "google")[];
   picture: string;
-  location: { area: string };
+  location: { area: string; latitude?: number; longitude?: number };
   isActive: boolean;
   lastLoginAt?: string;
   createdAt: string;
@@ -67,9 +69,16 @@ export const SHIFTS = ["morning", "afternoon", "evening", "full_day", "flexible"
 export type Language = (typeof LANGUAGES)[number];
 export type WeekDay = (typeof WEEK_DAYS)[number];
 export type Shift = (typeof SHIFTS)[number];
-export type WorkerChannel = "smartphone" | "basic_phone";
+export type WorkerChannel = "smartphone" | "basic_phone" | "proxy_managed";
 export type VerificationStatus = "pending" | "verified" | "rejected";
 export type ActivationStatus = "active" | "inactive";
+
+export interface ProxySummary {
+  proxyId?: string;
+  proxyName: string;
+  relationship: string;
+  proxyPhone: string;
+}
 
 export interface WorkerProfile {
   id: string;
@@ -80,22 +89,47 @@ export interface WorkerProfile {
   skills: string[];
   serviceCategory: string;
   experienceYears: number;
-  location: { area: string; city: string; pincode: string };
+  location: { area: string; city: string; pincode: string; latitude?: number; longitude?: number };
   preferredLanguage: Language;
   availability: { days: WeekDay[]; shift: Shift };
   isOnline: boolean;
   ivrEnabled: boolean;
+  managedByProxy?: string | null;
+  proxy?: ProxySummary | null;
+  distanceKm?: number | null;
   // Only populated by GET /api/workers/search (not by /auth/me's embedded workerProfile).
   picture?: string | null;
   ratingAvg?: number | null;
   ratingCount?: number;
   verificationStatus: VerificationStatus;
   activationStatus: ActivationStatus;
-  registeredBy: "self" | "admin";
+  registeredBy: "self" | "admin" | "proxy";
   registeredByAdmin: string | null;
   verifiedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ProxyAuthorizationItem {
+  id: string;
+  status: "pending" | "approved" | "rejected" | "revoked";
+  relationship: string;
+  consentGiven: boolean;
+  consentMethod: string;
+  notes?: string;
+  approvedAt?: string | null;
+  createdAt?: string | null;
+  proxy?: AuthUser;
+  worker?: WorkerProfile;
+}
+
+export interface ProxyActivityLog {
+  id: string;
+  action: string;
+  details: string;
+  worker?: string;
+  booking?: string;
+  createdAt: string;
 }
 
 // GET /api/auth/me and every login/register response
@@ -185,6 +219,7 @@ export interface BookingWorkerSummary {
   channel: WorkerChannel;
   location: { area: string; city: string; pincode: string };
   picture: string | null;
+  proxy?: ProxySummary | null;
 }
 
 export interface BookingCustomerSummary {
@@ -204,6 +239,8 @@ export interface Booking {
   status: BookingStatus;
   round: number;
   lastOfferBy: OfferBy;
+  distanceKm?: number | null;
+  workerDetails?: WorkerProfile | null;
   negotiationHistory: NegotiationEntry[];
   respondedAt: string | null;
   completedAt: string | null;

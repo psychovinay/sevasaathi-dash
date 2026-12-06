@@ -25,6 +25,13 @@ import AdminCustomers from "@/pages/admin/AdminCustomers";
 import AdminBookings from "@/pages/admin/AdminBookings";
 import AdminCalls from "@/pages/admin/AdminCalls";
 import AdminReports from "@/pages/admin/AdminReports";
+import AdminProxies from "@/pages/admin/AdminProxies";
+import RegisterProxy from "@/pages/auth/RegisterProxy";
+import ProxyDashboard from "@/pages/proxy/ProxyDashboard";
+import ProxyWorkers from "@/pages/proxy/ProxyWorkers";
+import ProxyAddWorker from "@/pages/proxy/ProxyAddWorker";
+import ProxyBookings from "@/pages/proxy/ProxyBookings";
+import ProxyActivity from "@/pages/proxy/ProxyActivity";
 import NotFound from "@/pages/NotFound";
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
@@ -45,8 +52,17 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
         <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
+        <Route path="/register/proxy" element={<GuestOnly><RegisterProxy /></GuestOnly>} />
         <Route path="/admin/login" element={<GuestOnly><AdminLogin /></GuestOnly>} />
         <Route path="/auth/callback" element={<GuestOnly><Login /></GuestOnly>} />
+        {/* Proxy routes */}
+        <Route path="/proxy" element={<ProtectedRoute roles={["proxy"]}><ProxyDashboard /></ProtectedRoute>} />
+        <Route path="/proxy/workers" element={<ProtectedRoute roles={["proxy"]}><ProxyWorkers /></ProtectedRoute>} />
+        <Route path="/proxy/workers/new" element={<ProtectedRoute roles={["proxy"]}><ProxyAddWorker /></ProtectedRoute>} />
+        <Route path="/proxy/bookings" element={<ProtectedRoute roles={["proxy"]}><ProxyBookings /></ProtectedRoute>} />
+        <Route path="/proxy/activity" element={<ProtectedRoute roles={["proxy"]}><ProxyActivity /></ProtectedRoute>} />
+        <Route path="/proxy/profile" element={<ProtectedRoute roles={["proxy"]}><CustomerProfile /></ProtectedRoute>} />
+        {/* Customer routes */}
         <Route path="/customer" element={<ProtectedRoute roles={["customer"]}><CustomerDashboard /></ProtectedRoute>} />
         <Route path="/customer/find-workers" element={<ProtectedRoute roles={["customer"]}><FindWorkers /></ProtectedRoute>} />
         <Route path="/customer/bookings" element={<ProtectedRoute roles={["customer"]}><CustomerBookings /></ProtectedRoute>} />
@@ -62,6 +78,7 @@ export default function App() {
         <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><AdminOverview /></ProtectedRoute>} />
         <Route path="/admin/workers" element={<ProtectedRoute roles={["admin"]}><AdminWorkers /></ProtectedRoute>} />
         <Route path="/admin/workers/new" element={<ProtectedRoute roles={["admin"]}><AdminAddWorker /></ProtectedRoute>} />
+        <Route path="/admin/proxies" element={<ProtectedRoute roles={["admin"]}><AdminProxies /></ProtectedRoute>} />
         <Route path="/admin/customers" element={<ProtectedRoute roles={["admin"]}><AdminCustomers /></ProtectedRoute>} />
         <Route path="/admin/bookings" element={<ProtectedRoute roles={["admin"]}><AdminBookings /></ProtectedRoute>} />
         <Route path="/admin/calls" element={<ProtectedRoute roles={["admin"]}><AdminCalls /></ProtectedRoute>} />

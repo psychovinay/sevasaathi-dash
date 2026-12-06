@@ -84,6 +84,17 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("user", ASCENDING)], name="user"),
         IndexModel([("expiresAt", ASCENDING)], name="ttl", expireAfterSeconds=0),
     ],
+    "proxyauthorizations": [
+        IndexModel([("proxyUser", ASCENDING), ("worker", ASCENDING)], name="proxy_worker_unique", unique=True),
+        IndexModel([("proxyUser", ASCENDING), ("status", ASCENDING)], name="proxy_status"),
+        IndexModel([("worker", ASCENDING), ("status", ASCENDING)], name="worker_status"),
+        IndexModel([("status", ASCENDING), ("createdAt", DESCENDING)], name="status_created"),
+    ],
+    "proxyactivitylogs": [
+        IndexModel([("proxyUser", ASCENDING), ("createdAt", DESCENDING)], name="proxy_created"),
+        IndexModel([("worker", ASCENDING), ("createdAt", DESCENDING)], name="worker_created"),
+        IndexModel([("booking", ASCENDING)], name="booking"),
+    ],
 }
 
 

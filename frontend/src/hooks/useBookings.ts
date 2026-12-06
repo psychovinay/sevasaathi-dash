@@ -5,7 +5,14 @@ import { workerService } from "@/services/authService";
 import { errorMessage } from "@/lib/errors";
 import type { CreateBookingInput, RateBookingInput } from "@/types/api";
 
-export const useWorkerSearch = (params: { serviceCategory?: string; area?: string }) =>
+export const useWorkerSearch = (params: {
+  serviceCategory?: string;
+  area?: string;
+  lat?: number;
+  lng?: number;
+  radius?: number;
+  expandRadius?: boolean;
+}) =>
   useQuery({
     queryKey: ["workers", "search", params],
     queryFn: () => workerService.search(params),

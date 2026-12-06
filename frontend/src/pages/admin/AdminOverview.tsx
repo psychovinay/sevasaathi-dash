@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Users, ShieldAlert, UserCheck, PhoneCall, UserPlus, ArrowRight, Smartphone, UsersRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import StatCard from "@/components/common/StatCard";
@@ -36,6 +37,19 @@ export default function AdminOverview() {
           <StatCard label="Active Workers" value={n(data?.workers.active)} icon={UserCheck} tone="green" testId="admin-stat-active" />
           <StatCard label="Customers" value={n(data?.customers.total)} icon={UsersRound} tone="indigo" testId="admin-stat-customers" />
         </section>
+
+        {/* Quick Links for Admin */}
+        <div className="flex items-center justify-between gap-3 bg-purple-50/70 p-4 rounded-xl border border-purple-200">
+          <div>
+            <h3 className="font-bold text-sm text-purple-900">Proxy Authorization Queue</h3>
+            <p className="text-xs text-purple-700">Review pending worker representation requests and verify recorded worker consent.</p>
+          </div>
+          <Link to="/admin/proxies">
+            <Button size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs gap-1" data-testid="admin-open-proxies-queue">
+              Open Proxy Queue →
+            </Button>
+          </Link>
+        </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[var(--shadow-card)]" data-testid="admin-recent-workers">

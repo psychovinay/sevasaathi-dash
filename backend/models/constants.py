@@ -6,8 +6,8 @@ from __future__ import annotations
 import re
 from typing import Literal
 
-ROLES = ["customer", "worker", "admin"]
-CHANNELS = ["smartphone", "basic_phone"]
+ROLES = ["customer", "worker", "admin", "proxy"]
+CHANNELS = ["smartphone", "basic_phone", "proxy_managed"]
 LANGUAGES = ["Marathi", "Hindi", "English", "Gujarati", "Kannada", "Tamil", "Telugu", "Bengali"]
 WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 SHIFTS = ["morning", "afternoon", "evening", "full_day", "flexible"]
@@ -39,8 +39,8 @@ NOTIFICATION_TYPES = [
     "new_message",
 ]
 
-Role = Literal["customer", "worker", "admin"]
-Channel = Literal["smartphone", "basic_phone"]
+Role = Literal["customer", "worker", "admin", "proxy"]
+Channel = Literal["smartphone", "basic_phone", "proxy_managed"]
 Language = Literal["Marathi", "Hindi", "English", "Gujarati", "Kannada", "Tamil", "Telugu", "Bengali"]
 WeekDay = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 Shift = Literal["morning", "afternoon", "evening", "full_day", "flexible"]

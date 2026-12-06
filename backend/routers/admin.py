@@ -13,11 +13,12 @@ from lib.auth import get_current_user, require_db, require_role
 from lib.booking_service import build_customer_map, build_worker_map, serialize_booking
 from lib.db import db
 from lib.errors import AppError
+from lib.geo import calculate_haversine_distance, geocode_address
 from lib.guards import assert_activation_allowed, assert_category, assert_phone_free
 from lib.security import hash_password
 from lib.serialize import is_oid, to_oid
 from lib.serializers import serialize_call_log, serialize_user, serialize_worker_profile
-from models.admin_models import AdminCreateWorkerBasicPhone, AdminCreateWorkerSmartphone, CustomerStatusInput, WorkerStatusInput
+from models.admin_models import AdminCreateWorkerBasicPhone, AdminCreateWorkerSmartphone, CustomerStatusInput, ProxyApprovalInput, WorkerStatusInput
 from models.constants import ACTIVATION, BOOKING_STATUSES, CHANNELS, VERIFICATION
 
 router = APIRouter(dependencies=[Depends(require_db), Depends(require_role("admin"))], tags=["admin"])
@@ -87,6 +88,15 @@ async def create_worker(payload: dict, admin: dict = Depends(get_current_user)):
     await assert_phone_free(parsed.phone)
     await assert_category(parsed.serviceCategory)
 
+    coords = None
+    loc_data = parsed.location.model_dump()
+    if parsed.location.latitude is not None and parsed.location.longitude is not None:
+        coords = (parsed.location.latitude, parsed.location.longitude)
+    else:
+        coords = geocode_address(area=parsed.location.area, city=parsed.location.city, pincode=parsed.location.pincode)
+    loc_data["latitude"] = coords[0] if coords else None
+    loc_data["longitude"] = coords[1] if coords else None
+
     now = datetime.utcnow()
     user_id = None
     if channel == "smartphone":
@@ -102,7 +112,7 @@ async def create_worker(payload: dict, admin: dict = Depends(get_current_user)):
                 "authProviders": ["password"],
                 "picture": "",
                 "avatarPath": None,
-                "location": {"area": parsed.location.area},
+                "location": loc_data,
                 "isActive": True,
                 "createdAt": now,
                 "updatedAt": now,
@@ -118,7 +128,7 @@ async def create_worker(payload: dict, admin: dict = Depends(get_current_user)):
             "skills": parsed.skills,
             "serviceCategory": parsed.serviceCategory,
             "experienceYears": parsed.experienceYears,
-            "location": parsed.location.model_dump(),
+            "location": loc_data,
             "preferredLanguage": parsed.preferredLanguage,
             "availability": parsed.availability.model_dump(),
             "ivrEnabled": channel == "basic_phone",
@@ -286,3 +296,88 @@ async def get_reports():
         "success": True,
         "data": {"bookingsByStatus": bookings_by_status, "bookingsTrend": bookings_trend, "callStats": call_stats, "topWorkers": top_workers},
     }
+
+
+@router.get("/proxies")
+async def list_proxies(status: str | None = None, page: int = 1, limit: int = 20):
+    page, limit = _page_limit(page, limit)
+    filter_: dict = {}
+    if status in ("pending", "approved", "rejected", "revoked"):
+        filter_["status"] = status
+    total = await db.proxyauthorizations.count_documents(filter_)
+    auths = await db.proxyauthorizations.find(filter_).sort("createdAt", -1).skip((page - 1) * limit).limit(limit).to_list(length=limit)
+
+    proxy_user_ids = [a["proxyUser"] for a in auths]
+    worker_ids = [a["worker"] for a in auths]
+
+    proxies = await db.users.find({"_id": {"$in": proxy_user_ids}}).to_list(length=None)
+    workers = await db.workerprofiles.find({"_id": {"$in": worker_ids}}).to_list(length=None)
+
+    proxy_map = {str(p["_id"]): serialize_user(p) for p in proxies}
+    worker_map = {str(w["_id"]): serialize_worker_profile(w) for w in workers}
+
+    data = []
+    for a in auths:
+        item = {
+            "id": str(a["_id"]),
+            "status": a.get("status", "pending"),
+            "relationship": a.get("relationship", "Representative"),
+            "consentGiven": a.get("consentGiven", True),
+            "consentMethod": a.get("consentMethod", "verbal_confirmed"),
+            "notes": a.get("notes", ""),
+            "approvedAt": a.get("approvedAt").isoformat() if a.get("approvedAt") else None,
+            "createdAt": a.get("createdAt").isoformat() if a.get("createdAt") else None,
+            "proxy": proxy_map.get(str(a["proxyUser"])),
+            "worker": worker_map.get(str(a["worker"])),
+        }
+        data.append(item)
+
+    return {"success": True, "data": {"items": data, "total": total, "page": page, "limit": limit}}
+
+
+@router.patch("/proxies/{auth_id}/approval")
+async def review_proxy_authorization(auth_id: str, payload: ProxyApprovalInput, admin: dict = Depends(get_current_user)):
+    if not is_oid(auth_id):
+        raise AppError("Authorization not found", 404)
+    auth = await db.proxyauthorizations.find_one({"_id": to_oid(auth_id)})
+    if not auth:
+        raise AppError("Authorization not found", 404)
+
+    now = datetime.utcnow()
+    new_status = "approved" if payload.action == "approve" else "rejected"
+    update = {
+        "status": new_status,
+        "reviewedBy": admin["_id"],
+        "reviewedAt": now,
+        "adminNotes": payload.notes or "",
+        "updatedAt": now,
+    }
+    if new_status == "approved":
+        update["approvedAt"] = now
+        # Also activate and verify the worker profile if not already
+        await db.workerprofiles.update_one(
+            {"_id": auth["worker"]},
+            {"$set": {"verificationStatus": "verified", "activationStatus": "active", "verifiedAt": now, "updatedAt": now}}
+        )
+    else:
+        # If rejected, mark inactive
+        await db.workerprofiles.update_one(
+            {"_id": auth["worker"]},
+            {"$set": {"activationStatus": "inactive", "updatedAt": now}}
+        )
+
+    await db.proxyauthorizations.update_one({"_id": auth["_id"]}, {"$set": update})
+    auth.update(update)
+    return {
+        "success": True,
+        "data": {
+            "id": str(auth["_id"]),
+            "status": auth["status"],
+            "relationship": auth.get("relationship", "Representative"),
+            "consentGiven": auth.get("consentGiven", True),
+            "consentMethod": auth.get("consentMethod", "verbal_confirmed"),
+            "reviewedAt": auth["reviewedAt"].isoformat() if auth.get("reviewedAt") else None,
+            "approvedAt": auth.get("approvedAt").isoformat() if auth.get("approvedAt") else None,
+        },
+    }
+

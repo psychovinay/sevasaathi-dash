@@ -17,17 +17,25 @@ router = APIRouter(dependencies=[Depends(require_db), Depends(get_current_user)]
 
 @router.get("")
 async def list_notifications(page: int = 1, limit: int = 20, user: dict = Depends(get_current_user)):
+    uid = user["_id"]
+    if isinstance(uid, str):
+        uid = to_oid(uid)
+    user_filter = {"$or": [{"user": uid}, {"user": str(uid)}]}
+
     page = max(1, page)
     limit = min(50, max(1, limit))
-    items = await db.notifications.find({"user": user["_id"]}).sort("createdAt", -1).skip((page - 1) * limit).limit(limit).to_list(length=limit)
-    total = await db.notifications.count_documents({"user": user["_id"]})
-    unread = await db.notifications.count_documents({"user": user["_id"], "read": False})
+    items = await db.notifications.find(user_filter).sort("createdAt", -1).skip((page - 1) * limit).limit(limit).to_list(length=limit)
+    total = await db.notifications.count_documents(user_filter)
+    unread = await db.notifications.count_documents({**user_filter, "read": False})
     return {"success": True, "data": {"items": [serialize_notification(n) for n in items], "total": total, "page": page, "limit": limit, "unread": unread}}
 
 
 @router.patch("/read-all")
 async def mark_all_read(user: dict = Depends(get_current_user)):
-    await db.notifications.update_many({"user": user["_id"], "read": False}, {"$set": {"read": True, "updatedAt": datetime.utcnow()}})
+    uid = user["_id"]
+    if isinstance(uid, str):
+        uid = to_oid(uid)
+    await db.notifications.update_many({"$or": [{"user": uid}, {"user": str(uid)}]}, {"$set": {"read": True, "updatedAt": datetime.utcnow()}})
     return {"success": True, "data": {"ok": True}}
 
 

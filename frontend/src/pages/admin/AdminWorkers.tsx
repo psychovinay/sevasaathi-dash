@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { MoreHorizontal, PhoneCall, Search, Smartphone, UserPlus, ShieldCheck, ShieldX, Power, PowerOff, Eye } from "lucide-react";
+import { MoreHorizontal, PhoneCall, Search, Smartphone, UserPlus, ShieldCheck, ShieldX, Power, PowerOff, Eye, Users } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import UserChip from "@/components/layout/UserChip";
 import SimpleSelect from "@/components/common/SimpleSelect";
@@ -15,7 +15,12 @@ import { useDebounced } from "@/hooks/useDebounced";
 import { formatPhone, useCategoryName } from "@/lib/labels";
 import type { WorkerProfile } from "@/types/api";
 
-const CHANNEL_OPTS = [{ value: "all", label: "All channels" }, { value: "smartphone", label: "Smartphone" }, { value: "basic_phone", label: "Basic phone (IVR)" }];
+const CHANNEL_OPTS = [
+  { value: "all", label: "All channels" },
+  { value: "smartphone", label: "Smartphone" },
+  { value: "basic_phone", label: "Basic phone (IVR)" },
+  { value: "proxy_managed", label: "Proxy Managed" },
+];
 const VERIFY_OPTS = [{ value: "all", label: "All verification" }, { value: "pending", label: "Pending" }, { value: "verified", label: "Verified" }, { value: "rejected", label: "Rejected" }];
 const ACTIVE_OPTS = [{ value: "all", label: "All activation" }, { value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }];
 
@@ -117,7 +122,15 @@ export default function AdminWorkers() {
                   </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
-                      {w.channel === "basic_phone" ? <><PhoneCall className="h-4 w-4 text-blue-600" /> Basic (IVR)</> : <><Smartphone className="h-4 w-4 text-blue-600" /> Smartphone</>}
+                      {w.channel === "basic_phone" ? (
+                        <><PhoneCall className="h-4 w-4 text-blue-600" /> Basic (IVR)</>
+                      ) : w.channel === "proxy_managed" ? (
+                        <span className="inline-flex items-center gap-1 text-purple-700 font-medium text-xs bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
+                          Proxy Managed
+                        </span>
+                      ) : (
+                        <><Smartphone className="h-4 w-4 text-blue-600" /> Smartphone</>
+                      )}
                     </span>
                   </TableCell>
                   <TableCell className="text-sm text-slate-700">{categoryName(w.serviceCategory)}<span className="block text-xs text-slate-500">{w.experienceYears} yrs exp.</span></TableCell>

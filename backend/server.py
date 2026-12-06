@@ -23,7 +23,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from lib.db import db, ensure_indexes, start_ping_loop
 from lib.errors import AppError, error_body
-from routers import admin, auth, bookings, health, notifications, service_categories, twilio_webhooks, users, workers
+from routers import admin, auth, bookings, health, notifications, proxy, service_categories, twilio_webhooks, users, workers
 
 app = FastAPI(title="SevaSaathi API")
 
@@ -52,6 +52,7 @@ api_router.include_router(admin.router, prefix="/admin")
 api_router.include_router(bookings.router, prefix="/bookings")
 api_router.include_router(twilio_webhooks.router, prefix="/webhooks/twilio")
 api_router.include_router(notifications.router, prefix="/notifications")
+api_router.include_router(proxy.router, prefix="/proxy")
 api_router.include_router(users.router, prefix="/users")
 
 
