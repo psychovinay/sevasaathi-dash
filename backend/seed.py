@@ -28,10 +28,10 @@ async def clean_and_seed():
     await db.users.update_many({"email": {"$regex": "^test_", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
     await db.users.update_many({"email": {"$regex": "^proxy_\\d+", "$options": "i"}}, {"$set": {"isActive": False, "isArchived": True, "updatedAt": now}})
 
-    # 2. SEED THE SINGLE DEDICATED ADMINISTRATOR
+    # Single Admin setup
     admin_email = "admin@sevasaathi.in"
     admin_pass = "SevaAdmin@2026"
-    coords = geocode_address(area="Kalyan West")
+    coords = geocode_address(area="Kalyan West") or (19.2437, 73.1355)
 
     admin_doc = {
         "name": "SevaSaathi Administrator",

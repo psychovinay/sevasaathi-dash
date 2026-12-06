@@ -113,6 +113,11 @@ async def on_startup() -> None:
         await seed_service_categories()
     except Exception as exc:  # noqa: BLE001 - never block startup on a seed hiccup
         print(f"[seed] service categories failed: {exc}")
+    try:
+        from seed import clean_and_seed
+        await clean_and_seed()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[seed] initial account seeding failed: {exc}")
     start_ping_loop()
 
 
