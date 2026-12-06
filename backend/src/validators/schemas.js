@@ -108,3 +108,43 @@ export const listQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional().default(1),
   limit: z.coerce.number().int().min(1).max(100).optional().default(20),
 });
+
+// PATCH /api/auth/me — a customer or smartphone worker editing their own account.
+export const updateMeSchema = z.object({
+  name: name.optional(),
+  phone: phone.optional(),
+  area: z.string().trim().max(80).optional(),
+});
+
+// PATCH /api/auth/me/password
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Enter your current password"),
+  newPassword: password,
+});
+
+// PATCH /api/workers/me/profile — editing an already-completed worker profile.
+// Phone/serviceCategory stay fixed after registration (identity + booking history depend on them).
+export const updateWorkerProfileSchema = z.object({
+  fullName: name.optional(),
+  skills: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
+  experienceYears: z.coerce.number().int().min(0).max(60).optional(),
+  location: z
+    .object({
+      area: z.string().trim().min(2, "Enter the service area"),
+      city: z.string().trim().max(80).optional().default(""),
+      pincode: z
+        .string()
+        .trim()
+        .refine((v) => v === "" || /^\d{6}$/.test(v), "Pincode must be 6 digits")
+        .optional()
+        .default(""),
+    })
+    .optional(),
+  preferredLanguage: z.enum(LANGUAGES).optional(),
+  availability: z
+    .object({
+      days: z.array(z.enum(WEEK_DAYS)).min(1, "Select at least one available day"),
+      shift: z.enum(SHIFTS, { message: "Choose working hours" }),
+    })
+    .optional(),
+});

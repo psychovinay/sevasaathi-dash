@@ -109,7 +109,7 @@ export default function WorkerDashboard() {
       topbarRight={
         <>
           <OnlineToggle />
-          <UserChip />
+          <UserChip showBell />
         </>
       }
     >

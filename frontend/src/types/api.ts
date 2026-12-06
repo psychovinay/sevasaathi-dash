@@ -272,6 +272,60 @@ export interface SendMessageInput {
   text: string;
 }
 
+// backend/src/models/Notification.js
+export type NotificationType =
+  | "booking_created"
+  | "booking_accepted"
+  | "booking_rejected"
+  | "booking_countered"
+  | "booking_completed"
+  | "booking_cancelled"
+  | "new_message";
+
+export interface Notification {
+  id: string;
+  user: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  booking: string | null;
+  read: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// GET /api/notifications
+export interface NotificationList {
+  items: Notification[];
+  total: number;
+  page: number;
+  limit: number;
+  unread: number;
+}
+
+// PATCH /api/auth/me
+export interface UpdateMeInput {
+  name?: string;
+  phone?: string;
+  area?: string;
+}
+
+// PATCH /api/auth/me/password
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+// PATCH /api/workers/me/profile
+export interface UpdateWorkerProfileInput {
+  fullName?: string;
+  skills?: string[];
+  experienceYears?: number;
+  location?: { area: string; city: string; pincode: string };
+  preferredLanguage?: Language;
+  availability?: { days: WeekDay[]; shift: Shift };
+}
+
 // GET /api/admin/reports
 export interface BookingTrendPoint {
   date: string;

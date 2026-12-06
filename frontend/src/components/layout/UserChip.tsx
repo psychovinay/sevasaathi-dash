@@ -1,9 +1,9 @@
-import { Bell, ChevronDown, LogOut, Home } from "lucide-react";
+import { ChevronDown, LogOut, Home, User as UserIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuGroup } from "@/components/ui/dropdown-menu";
 import { useMe, loginPathFor } from "@/hooks/useAuth";
 import { endSession } from "@/lib/session";
-import { comingSoon } from "@/lib/comingSoon";
+import NotificationBell from "@/components/layout/NotificationBell";
 
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "U";
@@ -19,11 +19,7 @@ export default function UserChip({ showBell = false }: { showBell?: boolean }) {
 
   return (
     <>
-      {showBell && (
-        <button type="button" onClick={() => comingSoon("Notifications", 3)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Notifications" data-testid="topbar-notifications-button">
-          <Bell className="h-5 w-5" />
-        </button>
-      )}
+      {showBell && (user.role === "customer" || user.role === "worker") && <NotificationBell role={user.role} />}
       <DropdownMenu>
         <DropdownMenuTrigger className="inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2 outline-none transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-ring" data-testid="topbar-user-menu-trigger">
           {user.picture ? (
@@ -46,6 +42,11 @@ export default function UserChip({ showBell = false }: { showBell?: boolean }) {
           <DropdownMenuItem onClick={() => navigate("/")} data-testid="user-menu-home">
             <Home className="h-4 w-4" /> SevaSaathi home
           </DropdownMenuItem>
+          {(user.role === "customer" || user.role === "worker") && (
+            <DropdownMenuItem onClick={() => navigate(`/${user.role}/profile`)} data-testid="user-menu-profile">
+              <UserIcon className="h-4 w-4" /> My Profile
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem variant="destructive" onClick={() => endSession(loginPathFor(user.role))} data-testid="user-menu-logout">
             <LogOut className="h-4 w-4" /> Log out
           </DropdownMenuItem>

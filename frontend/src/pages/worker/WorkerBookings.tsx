@@ -70,7 +70,7 @@ export default function WorkerBookings() {
   const { data, isPending, isError } = useWorkerBookings();
 
   return (
-    <DashboardLayout role="worker" topbarRight={<UserChip />}>
+    <DashboardLayout role="worker" topbarRight={<UserChip showBell />}>
       <div className="space-y-6 animate-fade-up" data-testid="worker-bookings-page">
         <div>
           <Link to="/worker" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-700" data-testid="worker-bookings-back-link">

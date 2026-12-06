@@ -3,6 +3,7 @@ import WorkerProfile from "../models/WorkerProfile.js";
 import Message from "../models/Message.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { notify } from "../services/notification.service.js";
 
 // Resolves :id to a booking the signed-in user actually owns (either the customer who created it
 // or the worker it's addressed to) — chat is scoped to those two parties only, 404 for anyone else
@@ -30,7 +31,14 @@ export const listMessages = asyncHandler(async (req, res) => {
 
 // POST /api/bookings/:id/messages — body {text}.
 export const sendMessage = asyncHandler(async (req, res) => {
-  await loadOwnedBooking(req);
+  const booking = await loadOwnedBooking(req);
   const message = await Message.create({ booking: req.params.id, by: req.user.role, text: req.body.text });
+  const preview = req.body.text.length > 80 ? `${req.body.text.slice(0, 80)}…` : req.body.text;
+  if (req.user.role === "customer") {
+    const worker = await WorkerProfile.findById(booking.worker).select("user");
+    if (worker?.user) await notify(worker.user, { type: "new_message", title: `New message from ${req.user.name}`, body: preview, booking: booking._id });
+  } else {
+    await notify(booking.customer, { type: "new_message", title: `New message from ${req.user.name}`, body: preview, booking: booking._id });
+  }
   res.status(201).json({ success: true, data: message });
 });

@@ -5,7 +5,31 @@ Inclusive hyperlocal service & employment marketplace.
 - Module 2 (done): authentication, role-based authorization, admin dashboard, worker & customer management.
 - Module 3 (done): worker discovery + booking + price negotiation + Exotel IVR (see below).
 - Module 4 (done): per-booking chat, admin IVR call log page, admin bookings page, admin reports page.
-- Not built yet: in-app notifications/push, earnings/payments.
+- Module 5 (done): in-app notifications (bell + full feed, customer & worker), self-service profile editing
+  (customer: name/phone/area + password; worker: profile fields + password), see below.
+- Not built yet: push/email notifications, earnings/payments, worker availability toggle page.
+
+## Notifications (Module 5)
+- `Notification` {user, type (booking_created|booking_accepted|booking_rejected|booking_countered|
+  booking_completed|booking_cancelled|new_message), title, body, booking|null, read}. Created via the
+  fire-and-forget `notify()` helper in services/notification.service.js — never throws into the caller.
+  No-ops when the target has no User account (basic-phone workers; they're reached by IVR/call instead).
+- Triggers: booking create → notifies the smartphone worker; worker accept/reject/complete → notifies
+  customer; worker/customer counter-offer → notifies the other side; cancel → notifies worker; any chat
+  message → notifies the other party.
+- Endpoints: GET /api/notifications (own, paginated, returns {items,total,page,limit,unread}),
+  PATCH /api/notifications/:id/read, PATCH /api/notifications/read-all. All require auth, scoped to req.user._id.
+- Frontend: bell icon (NotificationBell, polls every 15s) in the customer + worker top bars, plus a full
+  list page at /customer/notifications and /worker/notifications (shared NotificationsFeed component).
+
+## Profile editing (Module 5)
+- PATCH /api/auth/me {name?,phone?,area?} — customer or worker edits their own User row.
+- PATCH /api/auth/me/password {currentPassword,newPassword} — 401 if wrong current password, 400 if the
+  account has no password (Google-only).
+- PATCH /api/workers/me/profile {fullName?,skills?,experienceYears?,location?,preferredLanguage?,availability?}
+  — edits an already-completed WorkerProfile. Phone and serviceCategory are immutable after registration.
+- Frontend pages: /customer/profile, /worker/profile (both reachable from the sidebar "Profile" item and
+  the user-chip dropdown).
 
 ## Infra note
 This app runs on a custom Node/Express backend (not the FastAPI template). Supervisor program `api`

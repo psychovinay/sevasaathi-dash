@@ -22,6 +22,30 @@ export const getMyProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, data: profile });
 });
 
+// PATCH /api/workers/me/profile — edits an already-completed profile. Phone and service
+// category stay fixed (identity + existing bookings depend on them); everything else is editable.
+export const updateMyProfile = asyncHandler(async (req, res) => {
+  const profile = await WorkerProfile.findOne({ user: req.user._id });
+  if (!profile) throw new AppError("Worker profile not completed yet", 404);
+  const { fullName, skills, experienceYears, location, preferredLanguage, availability } = req.body;
+  if (fullName !== undefined) profile.fullName = fullName;
+  if (skills !== undefined) profile.skills = skills;
+  if (experienceYears !== undefined) profile.experienceYears = experienceYears;
+  if (location !== undefined) profile.location = location;
+  if (preferredLanguage !== undefined) profile.preferredLanguage = preferredLanguage;
+  if (availability !== undefined) profile.availability = availability;
+  await profile.save();
+  if (fullName !== undefined) {
+    req.user.name = fullName;
+    await req.user.save();
+  }
+  if (location !== undefined) {
+    req.user.location = { area: location.area };
+    await req.user.save();
+  }
+  res.json({ success: true, data: profile });
+});
+
 // POST /api/workers/me/profile — completes the profile for workers who signed up with Google.
 export const completeMyProfile = asyncHandler(async (req, res) => {
   if (await WorkerProfile.exists({ user: req.user._id })) throw new AppError("Profile already completed", 409);

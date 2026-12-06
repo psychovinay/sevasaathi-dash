@@ -6,6 +6,7 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { assertCategory } from "./auth.controller.js";
 import { placeJobOfferCall } from "../services/exotel.service.js";
+import { notify } from "../services/notification.service.js";
 
 // Booking.customer/.worker are populated for display and collapsed to a small summary —
 // never the full User/WorkerProfile document — so a booking never leaks another account's data.
@@ -83,6 +84,13 @@ export const createBooking = asyncHandler(async (req, res) => {
     ivrStatus: worker.channel === "basic_phone" ? "queued" : "not_applicable",
   });
   await maybeTriggerIvr(booking, worker);
+  // Smartphone workers get an in-app notification instead of a call.
+  await notify(worker.user, {
+    type: "booking_created",
+    title: "New booking request",
+    body: `${req.user.name} requested ${serviceCategory} service in ${area}.`,
+    booking: booking._id,
+  });
   res.status(201).json({ success: true, data: serializeBooking(booking.toObject()) });
 });
 
@@ -112,11 +120,21 @@ export const listWorkerBookings = asyncHandler(async (req, res) => {
 // the guard: whichever request's findOneAndUpdate loses the race simply matches nothing.
 export async function applyWorkerDecision(bookingId, workerId, decision) {
   if (!mongoose.isValidObjectId(bookingId) || !mongoose.isValidObjectId(workerId)) return null;
-  return Booking.findOneAndUpdate(
+  const booking = await Booking.findOneAndUpdate(
     { _id: bookingId, worker: workerId, status: { $in: ["pending", "negotiating"] }, lastOfferBy: "customer" },
     { $set: { status: decision, respondedAt: new Date() } },
     { new: true },
   );
+  if (booking) {
+    const worker = await WorkerProfile.findById(workerId).select("fullName");
+    await notify(booking.customer, {
+      type: decision === "accepted" ? "booking_accepted" : "booking_rejected",
+      title: decision === "accepted" ? "Booking accepted!" : "Booking declined",
+      body: `${worker?.fullName ?? "The worker"} ${decision === "accepted" ? "accepted" : "declined"} your booking request.`,
+      booking: booking._id,
+    });
+  }
+  return booking;
 }
 
 // PATCH /api/bookings/:id/status — worker accepts/rejects the customer's current offer, or marks
@@ -144,6 +162,12 @@ export const updateBookingStatus = asyncHandler(async (req, res) => {
       const exists = await Booking.exists({ _id: req.params.id, worker: profile._id });
       throw new AppError(exists ? "Only accepted bookings can be marked complete" : "Booking not found", exists ? 400 : 404);
     }
+    await notify(booking.customer, {
+      type: "booking_completed",
+      title: "Job marked complete",
+      body: `${profile.fullName} marked your booking as complete.`,
+      booking: booking._id,
+    });
   }
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });
@@ -171,6 +195,12 @@ export const counterAsWorker = asyncHandler(async (req, res) => {
     if (existing.round >= MAX_NEGOTIATION_ROUNDS) throw new AppError(`Maximum of ${MAX_NEGOTIATION_ROUNDS} negotiation rounds reached — please accept or reject`, 400);
     throw new AppError("There's no offer from the customer awaiting your response", 409);
   }
+  await notify(booking.customer, {
+    type: "booking_countered",
+    title: "New price offer",
+    body: `${profile.fullName} proposed ₹${price} for your booking.`,
+    booking: booking._id,
+  });
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });
 
@@ -200,6 +230,20 @@ export const respondToCounter = asyncHandler(async (req, res) => {
     if (action === "counter" && existing.round >= MAX_NEGOTIATION_ROUNDS) throw new AppError(`Maximum of ${MAX_NEGOTIATION_ROUNDS} negotiation rounds reached — please accept or reject`, 400);
     throw new AppError("There's no counter-offer from the worker awaiting your response", 409);
   }
+  const worker = await WorkerProfile.findById(booking.worker).select("user");
+  if (worker?.user) {
+    await notify(worker.user, {
+      type: action === "counter" ? "booking_countered" : action === "accept" ? "booking_accepted" : "booking_rejected",
+      title: action === "counter" ? "Customer countered" : action === "accept" ? "Booking confirmed!" : "Booking declined",
+      body:
+        action === "counter"
+          ? `${req.user.name} proposed ₹${price} for your booking.`
+          : action === "accept"
+            ? `${req.user.name} accepted your price offer.`
+            : `${req.user.name} declined your price offer.`,
+      booking: booking._id,
+    });
+  }
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });
 
@@ -211,5 +255,14 @@ export const cancelBooking = asyncHandler(async (req, res) => {
   booking.status = "cancelled";
   booking.cancelledAt = new Date();
   await booking.save();
+  const worker = await WorkerProfile.findById(booking.worker).select("user");
+  if (worker?.user) {
+    await notify(worker.user, {
+      type: "booking_cancelled",
+      title: "Booking cancelled",
+      body: `${req.user.name} cancelled a booking request.`,
+      booking: booking._id,
+    });
+  }
   res.json({ success: true, data: serializeBooking(booking.toObject()) });
 });

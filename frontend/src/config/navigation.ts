@@ -22,14 +22,14 @@ export const SIDEBAR_NAV: Record<Role, NavItem[]> = {
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/customer" },
     { key: "find-workers", label: "Find Workers", icon: Search, path: "/customer/find-workers" },
     { key: "my-bookings", label: "My Bookings", icon: CalendarCheck, path: "/customer/bookings" },
-    { key: "notifications", label: "Notifications", icon: Bell, dot: true },
-    { key: "profile", label: "Profile", icon: User },
+    { key: "notifications", label: "Notifications", icon: Bell, path: "/customer/notifications" },
+    { key: "profile", label: "Profile", icon: User, path: "/customer/profile" },
   ],
   worker: [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/worker" },
     { key: "bookings", label: "Bookings", icon: Inbox, path: "/worker/bookings" },
     { key: "earnings", label: "Earnings", icon: Wallet },
-    { key: "profile", label: "Profile", icon: User },
+    { key: "profile", label: "Profile", icon: User, path: "/worker/profile" },
     { key: "availability", label: "Availability", icon: Clock },
   ],
   admin: [

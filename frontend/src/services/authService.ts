@@ -1,5 +1,5 @@
-import { apiGet, apiPost } from "@/lib/api";
-import type { ApiSuccess, LoginInput, MePayload, RegisterCustomerInput, RegisterWorkerInput, WorkerProfile, WorkerProfileInput } from "@/types/api";
+import { apiGet, apiPatch, apiPost } from "@/lib/api";
+import type { ApiSuccess, ChangePasswordInput, LoginInput, MePayload, RegisterCustomerInput, RegisterWorkerInput, UpdateMeInput, UpdateWorkerProfileInput, WorkerProfile, WorkerProfileInput } from "@/types/api";
 
 const unwrap = <T>(r: ApiSuccess<T>) => r.data;
 
@@ -10,10 +10,13 @@ export const authService = {
   registerCustomer: (body: RegisterCustomerInput) => apiPost<ApiSuccess<MePayload>>("/auth/register/customer", body).then(unwrap),
   registerWorker: (body: RegisterWorkerInput) => apiPost<ApiSuccess<MePayload>>("/auth/register/worker", body).then(unwrap),
   google: (session_id: string, role: "customer" | "worker") => apiPost<ApiSuccess<MePayload>>("/auth/google", { session_id, role }).then(unwrap),
+  updateMe: (body: UpdateMeInput) => apiPatch<ApiSuccess<MePayload>>("/auth/me", body).then(unwrap),
+  changePassword: (body: ChangePasswordInput) => apiPatch<ApiSuccess<{ ok: boolean }>>("/auth/me/password", body).then(unwrap),
 };
 
 export const workerService = {
   completeProfile: (body: WorkerProfileInput) => apiPost<ApiSuccess<WorkerProfile>>("/workers/me/profile", body).then(unwrap),
+  updateProfile: (body: UpdateWorkerProfileInput) => apiPatch<ApiSuccess<WorkerProfile>>("/workers/me/profile", body).then(unwrap),
   search: (params: { serviceCategory?: string; area?: string }) => {
     const qs = new URLSearchParams();
     if (params.serviceCategory) qs.set("serviceCategory", params.serviceCategory);

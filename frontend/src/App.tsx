@@ -10,8 +10,12 @@ import WorkerOnboarding from "@/pages/auth/WorkerOnboarding";
 import CustomerDashboard from "@/pages/CustomerDashboard";
 import FindWorkers from "@/pages/customer/FindWorkers";
 import CustomerBookings from "@/pages/customer/CustomerBookings";
+import CustomerNotifications from "@/pages/customer/CustomerNotifications";
+import CustomerProfile from "@/pages/customer/CustomerProfile";
 import WorkerDashboard from "@/pages/WorkerDashboard";
 import WorkerBookings from "@/pages/worker/WorkerBookings";
+import WorkerNotifications from "@/pages/worker/WorkerNotifications";
+import WorkerProfile from "@/pages/worker/WorkerProfile";
 import AdminOverview from "@/pages/admin/AdminOverview";
 import AdminWorkers from "@/pages/admin/AdminWorkers";
 import AdminAddWorker from "@/pages/admin/AdminAddWorker";
@@ -44,8 +48,12 @@ export default function App() {
         <Route path="/customer" element={<ProtectedRoute roles={["customer"]}><CustomerDashboard /></ProtectedRoute>} />
         <Route path="/customer/find-workers" element={<ProtectedRoute roles={["customer"]}><FindWorkers /></ProtectedRoute>} />
         <Route path="/customer/bookings" element={<ProtectedRoute roles={["customer"]}><CustomerBookings /></ProtectedRoute>} />
+        <Route path="/customer/notifications" element={<ProtectedRoute roles={["customer"]}><CustomerNotifications /></ProtectedRoute>} />
+        <Route path="/customer/profile" element={<ProtectedRoute roles={["customer"]}><CustomerProfile /></ProtectedRoute>} />
         <Route path="/worker" element={<ProtectedRoute roles={["worker"]}><WorkerDashboard /></ProtectedRoute>} />
         <Route path="/worker/bookings" element={<ProtectedRoute roles={["worker"]}><WorkerBookings /></ProtectedRoute>} />
+        <Route path="/worker/notifications" element={<ProtectedRoute roles={["worker"]}><WorkerNotifications /></ProtectedRoute>} />
+        <Route path="/worker/profile" element={<ProtectedRoute roles={["worker"]}><WorkerProfile /></ProtectedRoute>} />
         <Route path="/worker/onboarding" element={<ProtectedRoute roles={["worker"]} allowMissingWorkerProfile><WorkerOnboarding /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><AdminOverview /></ProtectedRoute>} />
         <Route path="/admin/workers" element={<ProtectedRoute roles={["admin"]}><AdminWorkers /></ProtectedRoute>} />

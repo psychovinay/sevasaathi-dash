@@ -114,6 +114,29 @@ export const me = asyncHandler(async (req, res) => {
   res.json({ success: true, data: req.user ? await mePayload(req.user) : null });
 });
 
+// PATCH /api/auth/me — the signed-in user edits their own name/phone/area.
+export const updateMe = asyncHandler(async (req, res) => {
+  const { name, phone, area } = req.body;
+  if (name !== undefined) req.user.name = name;
+  if (phone !== undefined) req.user.phone = phone;
+  if (area !== undefined) req.user.location = { area };
+  await req.user.save();
+  res.json({ success: true, data: await mePayload(req.user) });
+});
+
+// PATCH /api/auth/me/password — requires the current password; Google-only accounts can't use this.
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findById(req.user._id).select("+passwordHash");
+  if (!user.passwordHash) throw new AppError("This account signs in with Google and has no password to change", 400);
+  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!ok) throw new AppError("Current password is incorrect", 401);
+  user.passwordHash = await hashPassword(newPassword);
+  if (!user.authProviders.includes("password")) user.authProviders.push("password");
+  await user.save();
+  res.json({ success: true, data: { ok: true } });
+});
+
 // POST /api/auth/logout
 export const logout = asyncHandler(async (req, res) => {
   await endSession(req, res);
