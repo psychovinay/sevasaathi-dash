@@ -73,18 +73,44 @@ Inclusive hyperlocal service & employment marketplace.
 - Frontend pages: /customer/profile, /worker/profile (both reachable from the sidebar "Profile" item and
   the user-chip dropdown).
 
-## Infra note
-This app runs on a custom Node/Express backend (not the FastAPI template). Supervisor program `api`
-(see /etc/supervisor/conf.d/sevasaathi_api.conf, `node --watch src/server.js` on port 8001) runs it;
-the template's `backend` (uvicorn) program is stopped/unused. Mongo: `MONGODB_URI` (Atlas) is unset —
-running on `MONGODB_FALLBACK_URI` (local mongod) per backend/.env.
+## Infra note — MIGRATED from Node/Express to Python/FastAPI (deployment compatibility)
+Emergent's FARM deployment image runs `uvicorn server:app` from `/app/backend` — it does not run
+a standalone Express app, so the original Node backend could never go live (CrashLoopBackOff:
+`Could not import module "server"`). The backend was rewritten 1:1 in FastAPI, **same MongoDB
+data, same collections/field names, same API routes/response shapes** — no data migration, no
+frontend changes. The old `backend/src/*` Node tree is left in place untouched as historical
+reference only; it is no longer run by anything.
+- Entry point: `backend/server.py` (`app = FastAPI()`, `api_router = APIRouter(prefix="/api")`,
+  `app.include_router(api_router)` last). Routers in `backend/routers/*.py`, Pydantic request
+  models in `backend/models/*.py`, shared logic (db, auth/sessions, serializers, booking/IVR/
+  email/storage/twilio services) in `backend/lib/*.py`.
+- Sandbox supervisor program is now `backend` (`/etc/supervisor/conf.d/backend.conf`,
+  `uvicorn server:app --port 8001 --reload`), replacing the old `api` (Node) program.
+- IDs stay Mongo `ObjectId` stringified as `"id"` (NOT the template's uuid4 default) — required
+  to keep reading/writing the pre-existing WorkerProfile/Booking/User/etc. documents without a
+  migration. Collection names (`users`, `workerprofiles`, `bookings`, `messages`,
+  `notifications`, `calllogs`, `servicecategories`, `sessions`) are unchanged from Mongoose's
+  defaults.
+- Mongo config: `MONGO_URL`/`DB_NAME` (platform-injected in production) read first, falling back
+  to the legacy `MONGODB_URI`/`MONGODB_FALLBACK_URI`/`MONGODB_DB_NAME` names, then a local
+  `mongodb://localhost:27017` default — so the same `backend/.env` works in this sandbox AND the
+  production Atlas instance picks up automatically via `MONGO_URL`/`DB_NAME` with no code change.
+- Bcrypt password hashes are interoperable (the bcrypt algorithm is implementation-agnostic) —
+  every existing account's password still works with no reset.
+- Twilio: ported to the official `twilio` Python SDK (`lib/twilio_service.py`,
+  `routers/twilio_webhooks.py`); signature verification, TwiML voice flow, call-status
+  normalization and the atomic accept/reject race-guard are unchanged.
+- Backend tests: `backend/tests/test_tscheck_exotel_*.py` (stale from before the Twilio swap —
+  referenced a nonexistent shared-secret `?token=` scheme) were replaced by
+  `test_tscheck_twilio_webhooks.py`; `test_tscheck_admin_calls.py` no longer depends on injecting
+  a row through a webhook. All 26 backend tests pass against this FastAPI backend.
 
-## Stack (user-mandated)
-- Frontend: React 19 + Vite + TypeScript + Tailwind v4 + shadcn/ui (`/app/frontend`, port 3000, `/api` proxied to 8001)
-- Backend: Node.js + Express 4 + Mongoose + zod + bcryptjs (`/app/backend`, port 8001), supervisor program `api`
-  (`/etc/supervisor/conf.d/sevasaathi_api.conf`). Template program `backend` (uvicorn) is stopped/unused.
-- DB: `MONGODB_URI` (Atlas secret) → falls back to `MONGODB_FALLBACK_URI` (local) if Atlas fails. Currently on LOCAL
-  (Atlas: bad auth). Atlas connections force `authSource=admin`.
+## Stack (user-mandated, as migrated)
+- Frontend: React 19 + Vite + TypeScript + Tailwind v4 + shadcn/ui (`/app/frontend`, port 3000, `/api` proxied to 8001) — UNCHANGED.
+- Backend: **Python 3.11 + FastAPI + motor (async MongoDB) + Pydantic v2** (`/app/backend`, port 8001),
+  supervisor program `backend`. Passwords: `bcrypt` (12 rounds, same as before).
+- DB: `MONGO_URL`/`DB_NAME` (production Atlas, platform-injected) else local mongod in this sandbox
+  (`mongodb://localhost:27017`, db `sevasaathi`) — same data the Node backend used.
 
 ## Auth
 - Server-side sessions: random token in httpOnly Secure SameSite=Lax cookie `ss_session`; only SHA-256 hash stored in

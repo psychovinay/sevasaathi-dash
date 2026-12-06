@@ -10,10 +10,13 @@ dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 8001),
-  mongodbUri: process.env.MONGODB_URI || "",
+  // Primary target is MongoDB Atlas. This app's own var is MONGODB_URI, but the platform injects
+  // the system key MONGO_URL (and DB_NAME) in production — accept either name so the deployed
+  // app actually connects to the production Atlas database instead of silently falling back.
+  mongodbUri: process.env.MONGODB_URI || process.env.MONGO_URL || "",
   mongodbFallbackUri: process.env.MONGODB_FALLBACK_URI || "",
   sessionTtlDays: Number(process.env.SESSION_TTL_DAYS || 7),
-  mongodbDbName: process.env.MONGODB_DB_NAME || "sevasaathi",
+  mongodbDbName: process.env.MONGODB_DB_NAME || process.env.DB_NAME || "sevasaathi",
   corsOrigins: (process.env.CORS_ORIGINS || "*")
     .split(",")
     .map((o) => o.trim())
