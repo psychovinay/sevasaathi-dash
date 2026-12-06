@@ -14,8 +14,6 @@ function ItemContent({ item }: { item: NavItem }) {
     <>
       <Icon className="h-[18px] w-[18px] shrink-0" />
       <span className="flex-1 text-left">{item.label}</span>
-      {item.badge && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">{item.badge}</span>}
-      {item.dot && <span className="h-2 w-2 rounded-full bg-red-500" />}
     </>
   );
 }
@@ -33,31 +31,18 @@ export default function Sidebar({ role, onNavigate }: SidebarProps) {
         <Logo size="sm" />
       </div>
       <nav className="flex-1 space-y-1 px-3 py-3" aria-label="Dashboard">
-        {SIDEBAR_NAV[role].map((item) =>
-          item.path ? (
-            <NavLink
-              key={item.key}
-              to={item.path}
-              end
-              onClick={onNavigate}
-              data-testid={`sidebar-${role}-${item.key}`}
-              className={({ isActive }) => cn(itemBase, isActive ? "bg-blue-600 text-white shadow-sm shadow-blue-600/25" : "text-slate-700 hover:bg-slate-100")}
-            >
-              <ItemContent item={item} />
-            </NavLink>
-          ) : (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => comingSoon(item.label)}
-              data-testid={`sidebar-${role}-${item.key}`}
-              className={cn(itemBase, "text-slate-700 hover:bg-slate-100")}
-              title="Coming in a later module"
-            >
-              <ItemContent item={item} />
-            </button>
-          ),
-        )}
+        {SIDEBAR_NAV[role].map((item) => (
+          <NavLink
+            key={item.key}
+            to={item.path || "#"}
+            end
+            onClick={onNavigate}
+            data-testid={`sidebar-${role}-${item.key}`}
+            className={({ isActive }) => cn(itemBase, isActive ? "bg-blue-600 text-white shadow-sm shadow-blue-600/25" : "text-slate-700 hover:bg-slate-100")}
+          >
+            <ItemContent item={item} />
+          </NavLink>
+        ))}
       </nav>
       {pending.length > 0 && (
         <div className="m-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">

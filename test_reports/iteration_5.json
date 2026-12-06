@@ -1,0 +1,75 @@
+{
+  "iteration": 5,
+  "mode": "generate",
+  "summary": "Exercised all 5 criteria from this session's acceptance_matrix. Added 1 new backend test (health/DB-connected check) and 1 new browser check (sidebar-nav-no-placeholders covering customer, worker, and admin sidebars) to cover the two criteria not already backed by artifacts from prior iterations. Re-ran 6 pre-existing browser checks by name (customer-search-workers + its public-preview variant, customer-booking-create-and-cancel, worker-availability-and-profile-update, admin-dashboard-full, negotiation-and-worker-actions) to confirm they still cover the customer/worker/admin criteria live. Backend: 38/38 pytest tests passed.",
+  "passed": 9,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "MongoDB database is actively connected and serving data",
+      "name": "test_tscheck_health_db_connected.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "GET /api/health -> 200, body.data.status=='ok', body.data.database.state=='connected' (db name 'sevasaathi')."
+    },
+    {
+      "criterion": "All sidebar navigation items link to fully functional pages with no pending/coming-soon toasts",
+      "name": "sidebar-nav-no-placeholders",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Logged in as customer1/worker1/admin in turn; clicked every sidebar-{role}-{key} item (customer: dashboard, find-workers, my-bookings, notifications, profile; worker: dashboard, bookings, earnings, profile, availability; admin: dashboard, workers, add-worker, customers, bookings, ivr-logs, reports) and asserted page body text contains neither 'coming soon' nor 'phase 2'. All 17 routes rendered live content; SIDEBAR_NAV config confirms every item in all three roles now carries a 'path' (no Phase-2-only items), so the 'More coming soon' banner never renders."
+    },
+    {
+      "criterion": "Customer can search workers, create bookings, and view live bookings",
+      "name": "customer-search-workers",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran persisted check: /customer/find-workers?category=plumbing&area=Kalyan%20East showed a verified/active worker with Book Now; unrelated filter combo showed find-workers-empty."
+    },
+    {
+      "criterion": "Customer can search workers, create bookings, and view live bookings",
+      "name": "customer-search-workers-preview",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same flow re-run against the public preview URL (https://sevasaathi-audit--2or7ku7p.preview.emergentagent.com) — worker search results rendered correctly through the ingress path."
+    },
+    {
+      "criterion": "Customer can search workers, create bookings, and view live bookings",
+      "name": "customer-booking-create-and-cancel",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran persisted check: created a fresh TEST_-prefixed booking via Book Now on worker1's card, saw it on /customer/bookings, cancelled it and the Cancel action disappeared confirming the cancelled state."
+    },
+    {
+      "criterion": "Worker can toggle availability and view bookings",
+      "name": "worker-availability-and-profile-update",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran persisted check: on /worker/availability the online/offline ToggleSwitch flips aria-checked and reverts; profile field update round-trips through the server and is restored."
+    },
+    {
+      "criterion": "Worker can toggle availability and view bookings",
+      "name": "negotiation-and-worker-actions",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran persisted check: worker saw a fresh pending booking on /worker/bookings, countered the price, and later marked it Mark Complete with the card badge updating to Completed — confirms worker bookings view + actions are live."
+    },
+    {
+      "criterion": "Admin dashboard shows platform metrics, workers list, bookings, and reports",
+      "name": "admin-dashboard-full",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran persisted check: /admin overview rendered stat cards, /admin/workers listed rows with action menus, /admin/bookings and /admin/calls rendered populated tables, /admin/reports rendered report content — no errors."
+    },
+    {
+      "criterion": "Admin dashboard shows platform metrics, workers list, bookings, and reports",
+      "name": "test_tscheck_admin_bookings.py / test_tscheck_admin_calls.py / test_tscheck_admin_reports.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Pre-existing suite (part of the 38 passing): GET /admin/bookings, /admin/calls, /admin/reports all 200 with correctly-shaped data; role-guard rejects customer role."
+    }
+  ]
+}

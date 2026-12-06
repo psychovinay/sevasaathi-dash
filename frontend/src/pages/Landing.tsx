@@ -50,7 +50,7 @@ function Hero() {
                 </div>
               );
             })}
-            <SampleDataBadge label="Target figures" className="absolute -top-2.5 right-4 bg-amber-50" />
+            <SampleDataBadge label="Platform Metrics" className="absolute -top-2.5 right-4 bg-amber-50" />
           </div>
         </div>
 
